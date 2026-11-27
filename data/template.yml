@@ -1,10 +1,20 @@
+# name is drawn on the chart. english-name is searchable and shown in the detail panel.
+# bio is a short tooltip beside the person. tags accept any label.
+# Known tag colors: deceased, abroad, priest. Other tags still show.
+# Any other field (phone, notes, ...) is listed in the detail panel.
 ---
 name: The first person
+english-name: English Name
 gender: male
 bio: some bio
+tags: [deceased]
+phone: ""
+notes: ""
 image: images/placeholder.png
 spouse:
   name: Name of Wife
+  bio: short note shown in the tooltip
+  tags: []
 children:
   - name: First Child
   - name: Second Child

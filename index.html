@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>वंशावली</title>
 <!-- Primary Meta Tags -->
 <title>वंशावली</title>
@@ -27,11 +28,32 @@
 	<script src="scripts/d3.min.js"></script>
 	<script src="scripts/js-yaml.min.js"></script>
 	<script src="scripts/main.js"></script>
-	 <script> alert("सकेसम्म ठुलो स्क्रीनमा हेर्नुहोस।")</script>
 </head>
 <body>
+	<header class="toolbar">
+		<div class="search">
+			<input id="search" class="search-input" type="search" placeholder="नाम खोज्नुहोस्" autocomplete="off" aria-label="Search">
+			<ul id="search-results" class="search-results" hidden></ul>
+		</div>
+		<div class="toolbar-actions">
+			<button type="button" id="zoom-out" title="Zoom out">−</button>
+			<button type="button" id="zoom-in" title="Zoom in">+</button>
+			<button type="button" id="fit">Fit</button>
+			<button type="button" id="reset-view">Reset</button>
+			<button type="button" id="expand-branch">Expand branch</button>
+			<button type="button" id="collapse-branch">Collapse branch</button>
+			<button type="button" id="expand-all">Expand all</button>
+		</div>
+		<button type="button" id="show-chart" class="phone-only">Chart</button>
+		<nav id="breadcrumb" class="breadcrumb" aria-label="Ancestors"></nav>
+	</header>
+	<aside id="legend" class="legend" hidden></aside>
+	<section id="people" class="people" aria-live="polite"></section>
+	<aside id="detail" class="detail" hidden>
+		<button type="button" id="detail-close" class="detail-close" aria-label="Close">×</button>
+		<div id="detail-body" class="detail-body"></div>
+	</aside>
+	<div id="tooltip" class="tooltip" hidden></div>
 	<main id="tree" class="chart-container"></main>
-	<div id="bio" class="bio-display"></div>
-
 </body>
 </html>

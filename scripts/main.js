@@ -4,358 +4,1129 @@
  * Initially based on the collapsible tree example: https://bl.ocks.org/d3noob/43a860bc0024792f8803bba8ca0d5ecd
  */
 $(() => {
-	const width = window.innerWidth;
-	const height = window.innerHeight;
+	let width = window.innerWidth;
+	let height = window.innerHeight;
 	const duration = 750;
 	const boxW = 150;
 	const boxH = 30;
-	const spouseSpace = 50; // space between 2 spouses box from center
+	const spouseSpace = 50;
+	const openDepth = 2;
 
 	let data = {
 		name: 'Top Level',
 	};
 	let root;
+	let selected = null;
+	let focusSpouse = false;
+	let activeTag = null;
+	let motion = 0;
 	let i = 0;
 
 	const linkColors = d3
 		.scaleLinear()
 		.domain([1, 4, 8])
-		.range(['#00441b', '#29851F', '#7EA31E']);
+		.range(['#00441b', '#29851f', '#7ea31e']);
 
-	// append the svg obgect to the body of the page
-	// appends a 'group' element to 'svg'
-	// moves the 'group' element to the top left margin
-	let svg = d3
+	const svgRoot = d3
 		.select('#tree')
 		.append('svg')
 		.attr('width', width)
 		.attr('height', height);
 
-	const rectBg = svg
+	const rectBg = svgRoot
 		.append('rect')
 		.attr('width', width)
 		.attr('height', height)
 		.classed('chart-bg', true);
 
-	svg = svg.append('g').attr('class', 'tree-container');
+	const treeGroup = svgRoot.append('g').attr('class', 'tree-container');
 
 	const zoom = d3
 		.zoom()
-		.scaleExtent([0.4, 4])
+		.scaleExtent([0.05, 4])
 		.on('zoom', () => {
-			// console.log('on zoom', d3.event.transform);
-			svg.attr('transform', d3.event.transform);
+			treeGroup.attr('transform', d3.event.transform);
+			hideTooltip();
 		});
 
-	// this is the correct way to set initial scale and translate
 	rectBg.call(zoom).call(zoom.transform, d3.zoomIdentity.translate(90, height / 2).scale(1));
 
-	// FIXME: debug
-	window.svg = svg;
-	window.zoom = zoom;
-	window.rectBg = rectBg;
-	window.data = data;
-
-	$.get('data/greek-gods.yml').done(dataStr => {
-		// console.log(dataStr);
-		data = jsyaml.load(dataStr);
-
-		// Assigns parent, children, height, depth
-		root = d3.hierarchy(data, d => d.children);
-		root.x0 = height / 2;
-		root.y0 = 0;
-
-		// Collapse after the second level
-		root.children.forEach(collapse);
-
-		update(root);
-	});
-
-	// declares a tree layout and assigns the size
 	const treemap = d3
 		.tree()
 		.size([height, width])
 		.nodeSize([boxH, boxW])
-		.separation(function(a, b) {
-			// leave some space for the spouse block
+		.separation((a, b) => {
 			if (b.data.spouse) {
 				if (a.data.spouse) {
-					// both a & b has spouse blocks
 					return 3.5;
 				}
-				// only b has spouse block
 				return 2.5;
-			} else if (a.data.spouse) {
-				// only a has spouse block
+			}
+			if (a.data.spouse) {
 				return 2.5;
-			} else if (a.parent === b.parent) {
-				// single siblings are close to save space
+			}
+			if (a.parent === b.parent) {
 				return 1.2;
 			}
-
-			//else (single cousins)
 			return 2;
 		});
 
-	// Collapse the node and all it's children
-	function collapse(d) {
-		if (d.children) {
-			d._children = d.children;
-			d._children.forEach(collapse);
-			// expand all by default
-			// d.children = null;
+	$.get('data/greek-gods.yml').done(dataStr => {
+		data = jsyaml.load(dataStr);
+		root = d3.hierarchy(data, d => d.children);
+		root.x0 = height / 2;
+		root.y0 = 0;
+		collapseToGeneration(root, openDepth);
+		update(root);
+		motion = duration;
+		if (isPhone()) {
+			selectNode(root, { center: false });
+		} else {
+			fitTree();
+		}
+	});
+
+	window.addEventListener('resize', () => {
+		width = window.innerWidth;
+		height = window.innerHeight;
+		svgRoot.attr('width', width).attr('height', height);
+		rectBg.attr('width', width).attr('height', height);
+		if (isPhone() && root && !selected) {
+			selectNode(root, { center: false });
+		} else if (selected) {
+			renderPeople(selected);
+		}
+	});
+
+	document.getElementById('zoom-in').addEventListener('click', () => {
+		zoomBy(1.25);
+	});
+	document.getElementById('zoom-out').addEventListener('click', () => {
+		zoomBy(0.8);
+	});
+	document.getElementById('fit').addEventListener('click', () => {
+		if (root) {
+			fitTree();
+		}
+	});
+	document.getElementById('reset-view').addEventListener('click', resetView);
+	document.getElementById('expand-branch').addEventListener('click', () => {
+		const target = selected || root;
+		if (!target) {
+			return;
+		}
+		expandFully(target);
+		update(target);
+	});
+	document.getElementById('collapse-branch').addEventListener('click', () => {
+		const target = selected || root;
+		if (!target || !target.children) {
+			return;
+		}
+		target._children = target.children;
+		target.children = null;
+		target._children.forEach(collapseFully);
+		update(target);
+	});
+	document.getElementById('expand-all').addEventListener('click', () => {
+		if (!root) {
+			return;
+		}
+		expandFully(root);
+		update(selected || root);
+	});
+	document.getElementById('detail-close').addEventListener('click', () => {
+		document.getElementById('detail').hidden = true;
+	});
+	document.getElementById('show-chart').addEventListener('click', () => {
+		const showing = document.body.classList.toggle('show-chart');
+		document.getElementById('show-chart').textContent = showing ? 'List' : 'Chart';
+		if (!showing || !root) {
+			return;
+		}
+		width = window.innerWidth;
+		height = window.innerHeight;
+		svgRoot.attr('width', width).attr('height', height);
+		rectBg.attr('width', width).attr('height', height);
+		if (selected) {
+			centerNode(selected);
+		} else {
+			fitTree();
+		}
+	});
+
+	const searchInput = document.getElementById('search');
+	const searchResults = document.getElementById('search-results');
+	searchInput.addEventListener('input', () => {
+		renderSearch(searchInput.value);
+	});
+	searchInput.addEventListener('keydown', event => {
+		if (event.key === 'Escape') {
+			searchResults.hidden = true;
+			return;
+		}
+		if (event.key === 'Enter') {
+			const first = searchResults.querySelector('button');
+			if (first) {
+				event.preventDefault();
+				first.click();
+			}
+		}
+	});
+	document.addEventListener('click', event => {
+		if (!document.querySelector('.search').contains(event.target)) {
+			searchResults.hidden = true;
+		}
+	});
+	document.addEventListener('keydown', event => {
+		const typing = event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA');
+		if (event.key === 'Escape') {
+			hideTooltip();
+			searchResults.hidden = true;
+			document.getElementById('detail').hidden = true;
+			return;
+		}
+		if (typing || !root) {
+			return;
+		}
+		if (!selected) {
+			if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+				event.preventDefault();
+				selectNode(root);
+			}
+			return;
+		}
+		if (event.key === 'ArrowLeft') {
+			event.preventDefault();
+			if (selected.parent) {
+				selectNode(selected.parent);
+			}
+			return;
+		}
+		if (event.key === 'ArrowRight') {
+			event.preventDefault();
+			openFirstChild(selected);
+			return;
+		}
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			if (!focusSpouse && selected.data.spouse) {
+				focusSpouse = true;
+				paintSelection();
+				renderDetail(selected);
+				return;
+			}
+			moveSibling(1);
+			return;
+		}
+		if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			if (focusSpouse) {
+				focusSpouse = false;
+				paintSelection();
+				renderDetail(selected);
+				return;
+			}
+			moveSibling(-1);
+		}
+	});
+
+	function tagsOf(record) {
+		if (!record || record.tags == null || typeof record !== 'object') {
+			return [];
+		}
+		const raw = Array.isArray(record.tags) ? record.tags : [record.tags];
+		return raw.map(tag => String(tag).trim()).filter(tag => tag);
+	}
+
+	function tagColor(tag) {
+		const key = String(tag).toLowerCase();
+		if (key === 'deceased') {
+			return '#5c5c5c';
+		}
+		if (key === 'abroad') {
+			return '#1d6fbf';
+		}
+		if (key === 'priest') {
+			return '#b45309';
+		}
+		return '#6b7280';
+	}
+
+	function nodeHasTag(node, tag) {
+		const want = String(tag).toLowerCase();
+		const own = tagsOf(node.data).some(item => item.toLowerCase() === want);
+		const spouse = tagsOf(node.data.spouse).some(item => item.toLowerCase() === want);
+		return own || spouse;
+	}
+
+	function spouseName(spouse) {
+		if (!spouse) {
+			return '';
+		}
+		if (typeof spouse === 'string') {
+			return spouse;
+		}
+		return spouse.name || '';
+	}
+
+	function boxClass(gender) {
+		const value = String(gender || '').toLowerCase();
+		if (value === 'female') {
+			return 'box box--female';
+		}
+		if (value === 'male') {
+			return 'box box--male';
+		}
+		return 'box';
+	}
+
+	function spouseBoxGender(d) {
+		const spouse = d.data.spouse;
+		if (spouse && typeof spouse === 'object' && spouse.gender) {
+			return spouse.gender;
+		}
+		const value = String(d.data.gender || '').toLowerCase();
+		if (value === 'female') {
+			return 'male';
+		}
+		if (value === 'male') {
+			return 'female';
+		}
+		return '';
+	}
+
+	function bioText(raw) {
+		if (!raw) {
+			return '';
+		}
+		return String(raw).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
+	}
+
+	function isReserved(key) {
+		return key === 'name' ||
+			key === 'children' ||
+			key === 'gender' ||
+			key === 'spouse' ||
+			key === 'bio' ||
+			key === 'boxW' ||
+			key === 'tags' ||
+			key === 'image' ||
+			key === 'english-name';
+	}
+
+	function formatExtra(value) {
+		if (value == null || value === '') {
+			return '';
+		}
+		const kind = typeof value;
+		if (kind === 'string' || kind === 'number' || kind === 'boolean') {
+			return String(value);
+		}
+		if (Array.isArray(value) && value.every(item => item == null || typeof item !== 'object')) {
+			return value.map(item => String(item)).join(', ');
+		}
+		return '';
+	}
+
+	function collectPeople(node, list) {
+		list.push(node);
+		const kids = node.children || node._children || [];
+		kids.forEach(child => {
+			collectPeople(child, list);
+		});
+	}
+
+	function collapseFully(node) {
+		if (node.children) {
+			node._children = node.children;
+			node.children = null;
+		}
+		if (node._children) {
+			node._children.forEach(collapseFully);
 		}
 	}
 
-	function update(source) {
-		// Assigns the x and y position for the nodes
-		const treeData = treemap(root);
+	function collapseToGeneration(node, lastOpenDepth) {
+		const kids = node.children || node._children;
+		if (!kids || !kids.length) {
+			return;
+		}
+		if (node.depth >= lastOpenDepth) {
+			node._children = kids;
+			node.children = null;
+			node._children.forEach(collapseFully);
+			return;
+		}
+		node.children = kids;
+		node._children = null;
+		node.children.forEach(child => {
+			collapseToGeneration(child, lastOpenDepth);
+		});
+	}
 
-		// Compute the new tree layout.
+	function expandFully(node) {
+		if (node._children) {
+			node.children = node._children;
+			node._children = null;
+		}
+		if (node.children) {
+			node.children.forEach(expandFully);
+		}
+	}
+
+	function reveal(node) {
+		const chain = [];
+		let parent = node.parent;
+		while (parent) {
+			chain.push(parent);
+			parent = parent.parent;
+		}
+		chain.reverse().forEach(ancestor => {
+			if (ancestor._children) {
+				ancestor.children = ancestor._children;
+				ancestor._children = null;
+			}
+		});
+	}
+
+	function ensureOrigin(node) {
+		if (node.x0 != null && node.y0 != null) {
+			return;
+		}
+		if (node.parent && node.parent.x != null) {
+			node.x0 = node.parent.x;
+			node.y0 = node.parent.y;
+			return;
+		}
+		node.x0 = height / 2;
+		node.y0 = 0;
+	}
+
+	function toggleChildren(d) {
+		if (d.children) {
+			d._children = d.children;
+			d.children = null;
+		} else if (d._children) {
+			d.children = d._children;
+			d._children = null;
+		}
+	}
+
+	function isOnPath(d) {
+		if (!selected) {
+			return false;
+		}
+		let current = selected;
+		while (current) {
+			if (current === d) {
+				return true;
+			}
+			current = current.parent;
+		}
+		return false;
+	}
+
+	function drawTagDots(selection, getTags) {
+		selection.append('g').attr('class', 'tag-dots').each(function place(d) {
+			const tags = getTags(d).slice(0, 5);
+			const group = d3.select(this);
+			const half = (d.data.boxW || boxW) / 2;
+			tags.forEach((tag, index) => {
+				group
+					.append('circle')
+					.attr('cx', -half + 8 + index * 8)
+					.attr('cy', -boxH / 2 - 5)
+					.attr('r', 3)
+					.attr('fill', tagColor(tag));
+			});
+		});
+	}
+
+	function update(source) {
+		hideTooltip();
+		const treeData = treemap(root);
 		const nodes = treeData.descendants();
 		const links = treeData.descendants().slice(1);
-		// console.log('treeData', treeData);
 
-		// Normalize for fixed-depth.
 		nodes.forEach(d => {
 			d.y = d.depth * 250;
 		});
 
-		// ****************** Nodes section ***************************
+		const node = treeGroup.selectAll('g.node').data(nodes, d => d.id || (d.id = ++i));
 
-		// Update the nodes...
-		const node = svg.selectAll('g.node').data(nodes, d => d.id || (d.id = ++i));
-
-		// Enter any new modes at the parent's previous position.
 		const nodeEnter = node
 			.enter()
-			.insert('g', ':first-child') // children should be below parents so that the transition looks nicer
-			.attr('class', d => (d._children ? 'node node--has-children' : 'node'))
+			.insert('g', ':first-child')
+			.attr('class', 'node')
 			.attr('transform', () => `translate(${source.y0},${source.x0})`)
-			.on('click', click);
+			.on('click', d => {
+				if (d3.event.defaultPrevented) {
+					return;
+				}
+				selectNode(d);
+			});
 
-		// Add person block
-		const personBlock = nodeEnter.append('g').attr('transform', d => {
-			return d.data.spouse ? `translate(0, ${-spouseSpace / 2})` : 'translate(0, 0)';
-		});
+		const personBlock = nodeEnter
+			.append('g')
+			.attr('class', 'person-block')
+			.attr('transform', d => (d.data.spouse ? `translate(0, ${-spouseSpace / 2})` : 'translate(0, 0)'));
 
-		// Add Rectangle as text box for the nodes
 		personBlock
 			.append('rect')
 			.attr('x', d => (d.data.boxW ? -d.data.boxW / 2 : -boxW / 2))
 			.attr('y', -boxH * 0.5)
 			.attr('width', d => d.data.boxW || boxW)
 			.attr('height', boxH)
-			.attr('rx', 0) // corner radius x
-			.attr('ry', 0) // corner radius y
-			.attr('class', d => {
-				const gender = String(d.data.gender).toLowerCase();
-				if (gender === 'female') {
-					return 'box box--female';
-				} else if (gender === 'male') {
-					return 'box box--male';
-				}
-				return 'box';
-			})
-			.on('mouseover', d => {
-				const bio = d3.select('#bio');
-				if (d.data.bio) {
-					bio.html(`Bio: ${d.data.bio}`);
-				} else {
-					bio.html('');
-				}
-			});
+			.attr('class', d => boxClass(d.data.gender));
 
-		// Add labels for the nodes
 		personBlock
 			.append('text')
 			.classed('node-name', true)
-			.attr('dy', '.35em') // shift it to vertically middle
+			.attr('dy', '.35em')
 			.attr('text-anchor', 'middle')
 			.text(d => d.data.name);
 
+		personBlock
+			.on('mouseenter', function onEnter(d) {
+				const text = bioText(d.data.bio);
+				if (!text) {
+					return;
+				}
+				showTooltip(text, this.querySelector('rect') || this);
+			})
+			.on('mouseleave', hideTooltip);
+
+		drawTagDots(personBlock, d => tagsOf(d.data));
+
 		const nodeHasSpouse = nodeEnter.filter(d => !!d.data.spouse);
 
-		// spouse link
 		nodeHasSpouse
 			.insert('line', ':first-child')
 			.attr('class', 'link')
-			.attr('stroke', d => {
-				return linkColors(d.depth);
-			})
+			.attr('stroke', d => linkColors(d.depth))
 			.attr('x1', 0)
 			.attr('y1', -spouseSpace / 2)
 			.attr('x2', 0)
 			.attr('y2', spouseSpace / 2);
 
-		// Add spouse block
-		const spouseBlock = nodeHasSpouse.append('g').attr('transform', `translate(0, ${spouseSpace / 2})`);
+		const spouseBlock = nodeHasSpouse
+			.append('g')
+			.attr('class', 'spouse-block')
+			.attr('transform', `translate(0, ${spouseSpace / 2})`);
 
-		// spouse block
 		spouseBlock
 			.append('rect')
-			.attr('x', d => `${d.data.boxW ? -d.data.boxW / 2 : -boxW / 2}`)
+			.attr('x', d => (d.data.boxW ? -d.data.boxW / 2 : -boxW / 2))
 			.attr('y', -boxH * 0.5)
 			.attr('width', d => d.data.boxW || boxW)
 			.attr('height', boxH)
-			.attr('class', d => {
-				const gender = String(d.data.gender).toLowerCase();
-				// spouse gender is assumedly reversed from main node
-				// TODO: pickup gender declared in spouse also
-				if (gender === 'female') {
-					return 'box box--male';
-				} else if (gender === 'male') {
-					return 'box box--female';
-				}
-				return 'box';
-			})
-			.on('mouseover', d => {
-				const spouse = d.data.spouse;
-				const bio = d3.select('#bio');
-				if (spouse.bio) {
-					bio.html(`Bio: ${spouse.bio}`);
-				} else {
-					bio.html('');
-				}
-			});
+			.attr('class', d => boxClass(spouseBoxGender(d)));
 
-		// spouse text
 		spouseBlock
 			.append('text')
 			.classed('spouse-name', true)
 			.attr('dy', '0.35em')
 			.attr('text-anchor', 'middle')
 			.attr('style', d => {
-				const name = d.data.spouse.name || d.data.spouse;
-				// auto reduce font size so the long spouse names can fit
-				if (name.includes('&')) {
+				const name = spouseName(d.data.spouse);
+				if (name.indexOf('&') !== -1) {
 					return 'font-size: 10px';
 				}
 			})
-			.text(d => `⚭${d.data.spouse.name || d.data.spouse}`);
+			.text(d => `⚭${spouseName(d.data.spouse)}`);
 
-		// Add expand indicator
+		spouseBlock
+			.on('mouseenter', function onSpouseEnter(d) {
+				const spouse = d.data.spouse;
+				const text = bioText(spouse && typeof spouse === 'object' ? spouse.bio : '');
+				if (!text) {
+					return;
+				}
+				showTooltip(text, this.querySelector('rect') || this);
+			})
+			.on('mouseleave', hideTooltip);
+
+		drawTagDots(spouseBlock, d => tagsOf(d.data.spouse));
+
 		nodeEnter
-			.filter(d => !!d._children)
+			.filter(d => (d.children && d.children.length) || (d._children && d._children.length))
 			.append('text')
 			.classed('expand-icon', true)
 			.attr('text-anchor', 'middle')
-			.attr('x', boxW / 2 + 10)
-			.attr('y', 5) // shift middle
+			.attr('x', d => (d.data.boxW || boxW) / 2 + 10)
+			.attr('y', 5)
 			.attr('visibility', d => (d.children ? 'hidden' : 'visible'))
-			.text('⊕');
+			.text('⊕')
+			.on('click', d => {
+				d3.event.stopPropagation();
+				toggleChildren(d);
+				update(d);
+			});
 
-		// UPDATE
 		const nodeUpdate = nodeEnter.merge(node);
 
-		// Transition to the proper position for the node
+		nodeUpdate
+			.classed('node--has-children', d => !!d._children)
+			.classed('node--dimmed', d => !!(activeTag && !nodeHasTag(d, activeTag)))
+			.classed('node--on-path', isOnPath)
+			.classed('node--selected', d => d === selected)
+			.classed('node--spouse-focus', d => d === selected && focusSpouse);
+
 		nodeUpdate
 			.transition()
-			.duration(duration)
+			.duration(motion)
 			.attr('transform', d => `translate(${d.y},${d.x})`);
 
-		// Update the expand / close indicator
 		nodeUpdate.selectAll('text.expand-icon').attr('visibility', d => (d.children ? 'hidden' : 'visible'));
 
-		// Remove any exiting nodes
 		const nodeExit = node
 			.exit()
 			.transition()
-			.duration(duration)
+			.duration(motion)
 			.attr('transform', () => `translate(${source.y},${source.x})`)
 			.remove();
 
-		// On exit reduce the opacity of text labels
 		nodeExit.selectAll('text').style('fill-opacity', 0);
 
-		// ****************** links section ***************************
 		const connector = elbow;
+		const link = treeGroup.selectAll('path.link').data(links, d => d.id);
 
-		// Update the links...
-		const link = svg.selectAll('path.link').data(links, d => d.id);
-
-		// Enter any new links at the parent's previous position.
 		const linkEnter = link
 			.enter()
 			.insert('path', 'g')
 			.attr('class', 'link')
-			.attr('stroke', d => {
-				return linkColors(d.depth);
-			})
+			.attr('stroke', d => linkColors(d.depth))
 			.attr('d', () => {
-				const o = { x: source.x0, y: source.y0 };
-				return connector(o, o);
+				const origin = { x: source.x0, y: source.y0 };
+				return connector(origin, origin);
 			});
 
-		// UPDATE
 		const linkUpdate = linkEnter.merge(link);
 
-		// Transition back to the parent element position
+		linkUpdate
+			.classed('link--ancestor', d => isOnPath(d))
+			.classed('link--dimmed', d => !!(activeTag && !nodeHasTag(d, activeTag)));
+
 		linkUpdate
 			.transition()
-			.duration(duration)
+			.duration(motion)
 			.attr('d', d => {
 				if (d.data.spouse) {
-					// move link start (at child) a bit up since it is at new position
-					// because of spouse
 					return connector({ y: d.y, x: d.x - spouseSpace / 2 }, d.parent);
 				}
 				return connector(d, d.parent);
 			});
 
-		// Remove any exiting links
 		link
 			.exit()
 			.transition()
-			.duration(duration)
-			.attr('d', () => /*d*/ {
-				const o = { x: source.x, y: source.y };
-				return connector(o, o);
+			.duration(motion)
+			.attr('d', () => {
+				const origin = { x: source.x, y: source.y };
+				return connector(origin, origin);
 			})
 			.remove();
 
-		// Store the old positions for transition.
 		nodes.forEach(d => {
 			d.x0 = d.x;
 			d.y0 = d.y;
 		});
 
-		// pan the tree to center the node
-		// NOTE: panning during click doesn't look right, disable for now
-		// if (source) {
-		// 	rectBg
-		// 		.transition()
-		// 		.duration(1000)
-		// 		.call(zoom.transform, d3.zoomIdentity.translate(width / 2 - source.y, height / 2 - source.x).scale(1));
-		// }
-	} // end of update()
-
-	// Creates a curved (diagonal) path from parent to the child nodes (UNUSED)
-	// eslint-disable-next-line
-	function diagonal(s, d) {
-		const path = `M ${s.y} ${s.x}
-			C ${s.y + (d.y - s.y) * 0.8} ${s.x},
-			  ${s.y + (d.y - s.y) * 0.1} ${d.x},
-			  ${d.y} ${d.x}`;
-
-		return path;
+		renderLegend();
 	}
 
-	// Mind that we are drawing with x & y swapped to turn the tree horizontal
 	function elbow(s, d) {
 		const hy = (s.y - d.y) / 2;
 		return `M${d.y},${d.x} H${d.y + hy} V${s.x} H${s.y}`;
 	}
 
-	// Toggle children on click.
-	function click(d) {
-		if (d.children) {
-			d._children = d.children;
-			d.children = null;
-		} else {
-			d.children = d._children;
-			d._children = null;
+	function selectNode(node, options) {
+		const opts = options || {};
+		focusSpouse = !!opts.spouse && !!node.data.spouse;
+		reveal(node);
+		ensureOrigin(node);
+		selected = node;
+		update(node);
+		renderBreadcrumb(node);
+		renderDetail(node);
+		renderPeople(node);
+		if (opts.center !== false && !isPhone()) {
+			centerNode(node);
 		}
-		update(d);
+		if (isPhone()) {
+			window.scrollTo(0, 0);
+		}
+	}
+
+	function paintSelection() {
+		treeGroup.selectAll('g.node')
+			.classed('node--on-path', isOnPath)
+			.classed('node--selected', d => d === selected)
+			.classed('node--spouse-focus', d => d === selected && focusSpouse);
+		treeGroup.selectAll('path.link').classed('link--ancestor', d => isOnPath(d));
+	}
+
+	function centerNode(node) {
+		const transform = d3.zoomTransform(rectBg.node());
+		const k = transform.k;
+		const x = width / 2 - node.y * k;
+		const y = height / 2 - node.x * k;
+		rectBg.transition().duration(motion || 400).call(
+			zoom.transform,
+			d3.zoomIdentity.translate(x, y).scale(k)
+		);
+	}
+
+	function fitTree() {
+		const nodes = root.descendants();
+		if (!nodes.length) {
+			return;
+		}
+		let minX = Infinity;
+		let maxX = -Infinity;
+		let minY = Infinity;
+		let maxY = -Infinity;
+		nodes.forEach(node => {
+			const halfW = (node.data.boxW || boxW) / 2;
+			const top = node.data.spouse ? node.x - spouseSpace / 2 - boxH / 2 : node.x - boxH / 2;
+			const bottom = node.data.spouse ? node.x + spouseSpace / 2 + boxH / 2 : node.x + boxH / 2;
+			minX = Math.min(minX, top);
+			maxX = Math.max(maxX, bottom);
+			minY = Math.min(minY, node.y - halfW);
+			maxY = Math.max(maxY, node.y + halfW + 16);
+		});
+		const spanX = Math.max(1, maxY - minY);
+		const spanY = Math.max(1, maxX - minX);
+		const padX = 40;
+		const padTop = 72;
+		const padBottom = 48;
+		const raw = Math.min((width - padX * 2) / spanX, (height - padTop - padBottom) / spanY);
+		const k = Math.max(0.05, Math.min(1.5, raw));
+		const x = width / 2 - ((minY + maxY) / 2) * k;
+		const y = padTop + (height - padTop - padBottom) / 2 - ((minX + maxX) / 2) * k;
+		rectBg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(k));
+	}
+
+	function zoomBy(factor) {
+		const transform = d3.zoomTransform(rectBg.node());
+		const k = Math.max(0.05, Math.min(4, transform.k * factor));
+		const cx = width / 2;
+		const cy = height / 2;
+		const x = cx - ((cx - transform.x) / transform.k) * k;
+		const y = cy - ((cy - transform.y) / transform.k) * k;
+		rectBg.transition().duration(250).call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(k));
+	}
+
+	function resetView() {
+		rectBg.transition().duration(500).call(
+			zoom.transform,
+			d3.zoomIdentity.translate(90, height / 2).scale(1)
+		);
+	}
+
+	function moveSibling(step) {
+		if (!selected || !selected.parent) {
+			return;
+		}
+		const kids = selected.parent.children || [];
+		const index = kids.indexOf(selected);
+		const next = kids[index + step];
+		if (next) {
+			selectNode(next);
+		}
+	}
+
+	function openFirstChild(node) {
+		if (node._children) {
+			node.children = node._children;
+			node._children = null;
+		}
+		const child = node.children && node.children[0];
+		if (child) {
+			selectNode(child);
+		}
+	}
+
+	function renderBreadcrumb(node) {
+		const nav = document.getElementById('breadcrumb');
+		const chain = [];
+		let current = node;
+		while (current) {
+			chain.unshift(current);
+			current = current.parent;
+		}
+		nav.innerHTML = '';
+		chain.forEach((person, index) => {
+			if (index) {
+				nav.appendChild(document.createTextNode(' › '));
+			}
+			if (index === chain.length - 1) {
+				const span = document.createElement('span');
+				span.textContent = person.data.name || '';
+				nav.appendChild(span);
+			} else {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = person.data.name || '';
+				button.addEventListener('click', () => {
+					selectNode(person);
+				});
+				nav.appendChild(button);
+			}
+		});
+	}
+
+	function renderSearch(raw) {
+		const query = String(raw || '').trim().toLowerCase();
+		searchResults.innerHTML = '';
+		if (!query || !root) {
+			searchResults.hidden = true;
+			return;
+		}
+		const people = [];
+		collectPeople(root, people);
+		const hits = people.filter(person => {
+			const name = String(person.data.name || '').toLowerCase();
+			const english = String(person.data['english-name'] || '').toLowerCase();
+			const spouse = spouseName(person.data.spouse).toLowerCase();
+			return name.indexOf(query) !== -1 || english.indexOf(query) !== -1 || spouse.indexOf(query) !== -1;
+		}).slice(0, 20);
+		if (!hits.length) {
+			searchResults.hidden = true;
+			return;
+		}
+		hits.forEach(person => {
+			const item = document.createElement('li');
+			item.className = 'hit';
+			const button = document.createElement('button');
+			button.type = 'button';
+			const title = document.createElement('span');
+			title.className = 'hit-name';
+			title.textContent = searchTitle(person, query);
+			button.appendChild(title);
+			const context = ancestorContext(person);
+			if (context) {
+				const note = document.createElement('span');
+				note.className = 'hit-context';
+				note.textContent = context;
+				button.appendChild(note);
+			}
+			button.addEventListener('click', () => {
+				searchResults.hidden = true;
+				selectNode(person, { spouse: isSpouseMatch(person, query) });
+			});
+			item.appendChild(button);
+			searchResults.appendChild(item);
+		});
+		searchResults.hidden = false;
+	}
+
+	function isSpouseMatch(person, query) {
+		const name = String(person.data.name || '').toLowerCase();
+		const english = String(person.data['english-name'] || '').toLowerCase();
+		const spouse = spouseName(person.data.spouse).toLowerCase();
+		const personHit = name.indexOf(query) !== -1 || english.indexOf(query) !== -1;
+		return !personHit && spouse.indexOf(query) !== -1;
+	}
+
+	function searchTitle(person, query) {
+		if (isSpouseMatch(person, query)) {
+			return `${spouseName(person.data.spouse)} · spouse of ${person.data.name || ''}`;
+		}
+		if (person.data['english-name']) {
+			return `${person.data.name} · ${person.data['english-name']}`;
+		}
+		return person.data.name || '';
+	}
+
+	function ancestorContext(person) {
+		const names = [];
+		if (person.parent && person.parent.parent) {
+			names.push(person.parent.parent.data.name);
+		}
+		if (person.parent) {
+			names.push(person.parent.data.name);
+		}
+		return names.join(' › ');
+	}
+
+	function appendText(parent, tag, className, text) {
+		const el = document.createElement(tag);
+		if (className) {
+			el.className = className;
+		}
+		el.textContent = text;
+		parent.appendChild(el);
+	}
+
+	function appendPair(parent, label, value) {
+		const row = document.createElement('p');
+		row.className = 'detail-row';
+		const strong = document.createElement('span');
+		strong.className = 'detail-label';
+		strong.textContent = `${label}: `;
+		row.appendChild(strong);
+		row.appendChild(document.createTextNode(value));
+		parent.appendChild(row);
+	}
+
+	function appendTags(parent, tags) {
+		if (!tags.length) {
+			return;
+		}
+		const wrap = document.createElement('div');
+		wrap.className = 'tag-list';
+		tags.forEach(tag => {
+			const chip = document.createElement('span');
+			chip.className = 'tag-chip';
+			const swatch = document.createElement('span');
+			swatch.className = 'legend-swatch';
+			swatch.style.background = tagColor(tag);
+			chip.appendChild(swatch);
+			chip.appendChild(document.createTextNode(tag));
+			wrap.appendChild(chip);
+		});
+		parent.appendChild(wrap);
+	}
+
+	function appendExtras(parent, record) {
+		if (!record || typeof record !== 'object') {
+			return;
+		}
+		Object.keys(record).forEach(key => {
+			if (isReserved(key)) {
+				return;
+			}
+			const printed = formatExtra(record[key]);
+			if (!printed) {
+				return;
+			}
+			appendPair(parent, key, printed);
+		});
+	}
+
+	function renderDetail(node) {
+		const panel = document.getElementById('detail');
+		const body = document.getElementById('detail-body');
+		const record = node.data;
+		body.innerHTML = '';
+		panel.hidden = false;
+		if (focusSpouse && record.spouse) {
+			appendText(body, 'p', 'detail-kicker', 'Spouse');
+			appendText(body, 'h2', '', spouseName(record.spouse));
+			appendText(body, 'p', 'detail-kicker', `Spouse of ${record.name || ''}`);
+			if (typeof record.spouse === 'object') {
+				if (record.spouse.gender) {
+					appendPair(body, 'Gender', record.spouse.gender);
+				}
+				if (record.spouse.image) {
+					const img = document.createElement('img');
+					img.className = 'detail-photo';
+					img.alt = '';
+					img.src = record.spouse.image;
+					body.appendChild(img);
+				}
+				appendTags(body, tagsOf(record.spouse));
+				appendExtras(body, record.spouse);
+			}
+			return;
+		}
+		if (record.image) {
+			const img = document.createElement('img');
+			img.className = 'detail-photo';
+			img.alt = '';
+			img.src = record.image;
+			body.appendChild(img);
+		}
+		appendText(body, 'h2', '', record.name || '');
+		if (record['english-name']) {
+			appendText(body, 'p', 'detail-kicker', record['english-name']);
+		}
+		if (record.gender) {
+			appendPair(body, 'Gender', record.gender);
+		}
+		const kids = node.children || node._children || [];
+		appendPair(body, 'Children', String(kids.length));
+		appendTags(body, tagsOf(record));
+		const partner = spouseName(record.spouse);
+		if (partner) {
+			appendPair(body, 'Spouse', partner);
+			appendTags(body, tagsOf(record.spouse));
+		}
+		appendExtras(body, record);
+	}
+
+	function renderLegend() {
+		if (!root) {
+			return;
+		}
+		const legend = document.getElementById('legend');
+		const seen = {};
+		const order = [];
+		const people = [];
+		collectPeople(root, people);
+		people.forEach(person => {
+			tagsOf(person.data).concat(tagsOf(person.data.spouse)).forEach(tag => {
+				const key = tag.toLowerCase();
+				if (!seen[key]) {
+					seen[key] = tag;
+					order.push(tag);
+				}
+			});
+		});
+		legend.innerHTML = '';
+		if (!order.length) {
+			legend.hidden = true;
+			return;
+		}
+		legend.hidden = false;
+		const title = document.createElement('span');
+		title.className = 'legend-title';
+		title.textContent = 'Tags';
+		legend.appendChild(title);
+		order.forEach(tag => {
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'legend-item';
+			if (activeTag && activeTag === tag.toLowerCase()) {
+				button.className += ' is-active';
+			}
+			button.setAttribute('aria-pressed', activeTag === tag.toLowerCase() ? 'true' : 'false');
+			const swatch = document.createElement('span');
+			swatch.className = 'legend-swatch';
+			swatch.style.background = tagColor(tag);
+			button.appendChild(swatch);
+			button.appendChild(document.createTextNode(tag));
+			button.addEventListener('click', () => {
+				const key = tag.toLowerCase();
+				activeTag = activeTag === key ? null : key;
+				update(selected || root);
+			});
+			legend.appendChild(button);
+		});
+	}
+
+	function isPhone() {
+		return window.matchMedia('(max-width: 800px)').matches;
+	}
+
+	function renderPeople(node) {
+		const page = document.getElementById('people');
+		if (!page) {
+			return;
+		}
+		const record = node.data;
+		page.innerHTML = '';
+		const card = document.createElement('article');
+		card.className = 'person-card';
+		if (node.parent) {
+			const back = document.createElement('button');
+			back.type = 'button';
+			back.className = 'person-back';
+			back.textContent = node.parent.data.name || '';
+			back.addEventListener('click', () => {
+				selectNode(node.parent, { center: false });
+			});
+			card.appendChild(back);
+		}
+		if (record.image) {
+			const img = document.createElement('img');
+			img.className = 'detail-photo';
+			img.alt = '';
+			img.src = record.image;
+			card.appendChild(img);
+		}
+		appendText(card, 'h2', '', record.name || '');
+		if (record['english-name']) {
+			appendText(card, 'p', 'detail-kicker', record['english-name']);
+		}
+		const about = bioText(record.bio);
+		if (about) {
+			appendText(card, 'p', 'person-bio', about);
+		}
+		if (record.gender) {
+			appendPair(card, 'Gender', record.gender);
+		}
+		appendTags(card, tagsOf(record));
+		const partner = spouseName(record.spouse);
+		if (partner) {
+			appendPair(card, 'Spouse', partner);
+			const spouseAbout = bioText(record.spouse && record.spouse.bio);
+			if (spouseAbout) {
+				appendText(card, 'p', 'person-bio', spouseAbout);
+			}
+			appendTags(card, tagsOf(record.spouse));
+		}
+		appendExtras(card, record);
+		page.appendChild(card);
+
+		const kids = node.children || node._children || [];
+		if (!kids.length) {
+			return;
+		}
+		appendText(page, 'h3', 'people-heading', 'Children');
+		const list = document.createElement('div');
+		list.className = 'child-list';
+		kids.forEach(child => {
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'child-button';
+			const title = document.createElement('span');
+			title.className = 'child-name';
+			title.textContent = child.data.name || '';
+			button.appendChild(title);
+			const notes = [];
+			const married = spouseName(child.data.spouse);
+			if (married) {
+				notes.push(married);
+			}
+			const count = (child.children || child._children || []).length;
+			if (count) {
+				notes.push(String(count));
+			}
+			if (notes.length) {
+				const meta = document.createElement('span');
+				meta.className = 'child-meta';
+				meta.textContent = notes.join(' · ');
+				button.appendChild(meta);
+			}
+			button.addEventListener('click', () => {
+				selectNode(child, { center: false });
+			});
+			list.appendChild(button);
+		});
+		page.appendChild(list);
+	}
+
+	function showTooltip(text, anchor) {
+		if (isPhone() && !document.body.classList.contains('show-chart')) {
+			return;
+		}
+		const tip = document.getElementById('tooltip');
+		tip.textContent = text;
+		tip.hidden = false;
+		const rect = anchor.getBoundingClientRect();
+		const tipRect = tip.getBoundingClientRect();
+		let left = rect.left + rect.width / 2 - tipRect.width / 2;
+		let top = rect.top - tipRect.height - 8;
+		if (top < 64) {
+			top = rect.bottom + 8;
+		}
+		if (left < 8) {
+			left = 8;
+		}
+		if (left + tipRect.width > window.innerWidth - 8) {
+			left = window.innerWidth - 8 - tipRect.width;
+		}
+		tip.style.left = `${left}px`;
+		tip.style.top = `${top}px`;
+	}
+
+	function hideTooltip() {
+		const tip = document.getElementById('tooltip');
+		if (tip) {
+			tip.hidden = true;
+		}
 	}
 });
