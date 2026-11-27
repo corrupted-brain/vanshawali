@@ -787,10 +787,9 @@ $(() => {
 		const people = [];
 		collectPeople(root, people);
 		const hits = people.filter(person => {
-			const name = String(person.data.name || '').toLowerCase();
-			const english = String(person.data['english-name'] || '').toLowerCase();
-			const spouse = spouseName(person.data.spouse).toLowerCase();
-			return name.indexOf(query) !== -1 || english.indexOf(query) !== -1 || spouse.indexOf(query) !== -1;
+			return textMatches(person.data.name, query) ||
+				textMatches(person.data['english-name'], query) ||
+				textMatches(spouseName(person.data.spouse), query);
 		}).slice(0, 20);
 		if (!hits.length) {
 			searchResults.hidden = true;
@@ -823,11 +822,201 @@ $(() => {
 	}
 
 	function isSpouseMatch(person, query) {
-		const name = String(person.data.name || '').toLowerCase();
-		const english = String(person.data['english-name'] || '').toLowerCase();
-		const spouse = spouseName(person.data.spouse).toLowerCase();
-		const personHit = name.indexOf(query) !== -1 || english.indexOf(query) !== -1;
-		return !personHit && spouse.indexOf(query) !== -1;
+		const personHit = textMatches(person.data.name, query) || textMatches(person.data['english-name'], query);
+		return !personHit && textMatches(spouseName(person.data.spouse), query);
+	}
+
+	function textMatches(text, query) {
+		const raw = String(text || '').toLowerCase();
+		const q = String(query || '').trim().toLowerCase();
+		if (!raw || !q) {
+			return false;
+		}
+		if (raw.indexOf(q) !== -1) {
+			return true;
+		}
+		const letters = q.replace(/[^a-z0-9]/g, '');
+		if (letters.length < 2) {
+			return false;
+		}
+		return romanMatches(romanize(raw), letters);
+	}
+
+	function romanize(input) {
+		const consonants = {
+			'क': 'k',
+			'ख': 'k\u0002',
+			'ग': 'g',
+			'घ': 'g\u0002',
+			'ङ': 'ng',
+			'च': 'c\u0002',
+			'छ': 'c\u0002\u0002',
+			'ज': 'j',
+			'झ': 'j\u0002',
+			'ञ': 'n',
+			'ट': 't',
+			'ठ': 't\u0002',
+			'ड': 'd',
+			'ढ': 'd\u0002',
+			'ण': 'n',
+			'त': 't',
+			'थ': 't\u0002',
+			'द': 'd',
+			'ध': 'd\u0002',
+			'न': 'n',
+			'प': 'p',
+			'फ': 'p\u0002',
+			'ब': 'b',
+			'भ': 'b\u0002',
+			'म': 'm',
+			'य': 'y',
+			'र': 'r',
+			'ल': 'l',
+			'व': 'b',
+			'श': 's\u0002',
+			'ष': 's\u0002',
+			'स': 's',
+			'ह': 'h',
+		};
+		const matras = {
+			'\u093e': 'a',
+			'\u093f': 'i',
+			'\u0940': 'i',
+			'\u0941': 'u',
+			'\u0942': 'u',
+			'\u0947': 'e',
+			'\u0948': 'ai',
+			'\u094b': 'o',
+			'\u094c': 'au',
+			'\u0943': 'ri',
+			'\u094d': '',
+		};
+		const vowels = {
+			'अ': 'a',
+			'आ': 'a',
+			'इ': 'i',
+			'ई': 'i',
+			'उ': 'u',
+			'ऊ': 'u',
+			'ए': 'e',
+			'ऐ': 'ai',
+			'ओ': 'o',
+			'औ': 'au',
+			'ऋ': 'ri',
+			'ॐ': 'om',
+		};
+		const chars = Array.from(String(input || ''));
+		let out = '';
+		let i = 0;
+		while (i < chars.length) {
+			const c = chars[i];
+			if (c === 'ज' && chars[i + 1] === '\u094d' && chars[i + 2] === 'ञ') {
+				out += 'gy';
+				i += 3;
+				if (matras[chars[i]] === '') {
+					i += 1;
+				} else if (matras[chars[i]]) {
+					out += matras[chars[i]];
+					i += 1;
+				} else {
+					out += '\u0001';
+				}
+				continue;
+			}
+			if (consonants[c]) {
+				out += consonants[c];
+				const mark = matras[chars[i + 1]];
+				if (mark === '') {
+					i += 2;
+				} else if (mark) {
+					out += mark;
+					i += 2;
+				} else {
+					out += '\u0001';
+					i += 1;
+				}
+				if (chars[i] === '\u093c') {
+					i += 1;
+				}
+				continue;
+			}
+			if (vowels[c]) {
+				out += vowels[c];
+				i += 1;
+				continue;
+			}
+			if (c === '\u0902' || c === '\u0901') {
+				out += 'n';
+				i += 1;
+				continue;
+			}
+			if (/[a-z0-9]/i.test(c)) {
+				out += c.toLowerCase();
+			}
+			i += 1;
+		}
+		return out;
+	}
+
+	function romanMatches(roman, query) {
+		const same = (left, right) => {
+			if (left === right) {
+				return true;
+			}
+			const labial = { b: true, v: true, w: true };
+			return !!(labial[left] && labial[right]);
+		};
+		const walk = (start) => {
+			let i = start;
+			let j = 0;
+			let required = false;
+			while (j < query.length) {
+				if (i >= roman.length) {
+					return false;
+				}
+				const mark = roman.charAt(i);
+				if (mark === '\u0001') {
+					if (query.charAt(j) === 'a') {
+						i += 1;
+						j += 1;
+					} else {
+						i += 1;
+					}
+					continue;
+				}
+				if (mark === '\u0002') {
+					if (query.charAt(j) === 'h') {
+						i += 1;
+						j += 1;
+					} else {
+						i += 1;
+					}
+					continue;
+				}
+				if (query.charAt(j) === 'f' && mark === 'p' && roman.charAt(i + 1) === '\u0002') {
+					i += 2;
+					j += 1;
+					required = true;
+					continue;
+				}
+				if (same(mark, query.charAt(j))) {
+					i += 1;
+					j += 1;
+					required = true;
+					continue;
+				}
+				return false;
+			}
+			return required;
+		};
+		let start = 0;
+		while (start < roman.length) {
+			if (walk(start)) {
+				return true;
+			}
+			start += 1;
+		}
+		return false;
 	}
 
 	function searchTitle(person, query) {
@@ -920,25 +1109,13 @@ $(() => {
 				if (record.spouse.gender) {
 					appendPair(body, 'Gender', record.spouse.gender);
 				}
-				if (record.spouse.image) {
-					const img = document.createElement('img');
-					img.className = 'detail-photo';
-					img.alt = '';
-					img.src = record.spouse.image;
-					body.appendChild(img);
-				}
+				appendPhoto(body, record.spouse.image);
 				appendTags(body, tagsOf(record.spouse));
 				appendExtras(body, record.spouse);
 			}
 			return;
 		}
-		if (record.image) {
-			const img = document.createElement('img');
-			img.className = 'detail-photo';
-			img.alt = '';
-			img.src = record.image;
-			body.appendChild(img);
-		}
+		appendPhoto(body, record.image);
 		appendText(body, 'h2', '', record.name || '');
 		if (record['english-name']) {
 			appendText(body, 'p', 'detail-kicker', record['english-name']);
@@ -1007,6 +1184,33 @@ $(() => {
 		});
 	}
 
+	function photoSrc(value) {
+		const raw = String(value || '').trim();
+		if (!raw) {
+			return '';
+		}
+		if (/^https?:\/\//i.test(raw) || raw.charAt(0) === '/' || raw.indexOf('images/') === 0) {
+			return raw;
+		}
+		const file = raw.split(/[/\\]/).pop();
+		return `images/people/${file}`;
+	}
+
+	function appendPhoto(parent, value) {
+		const src = photoSrc(value);
+		if (!src) {
+			return;
+		}
+		const img = document.createElement('img');
+		img.className = 'detail-photo';
+		img.alt = '';
+		img.src = src;
+		img.addEventListener('error', () => {
+			img.remove();
+		});
+		parent.appendChild(img);
+	}
+
 	function isPhone() {
 		return window.matchMedia('(max-width: 800px)').matches;
 	}
@@ -1030,13 +1234,7 @@ $(() => {
 			});
 			card.appendChild(back);
 		}
-		if (record.image) {
-			const img = document.createElement('img');
-			img.className = 'detail-photo';
-			img.alt = '';
-			img.src = record.image;
-			card.appendChild(img);
-		}
+		appendPhoto(card, record.image);
 		appendText(card, 'h2', '', record.name || '');
 		if (record['english-name']) {
 			appendText(card, 'p', 'detail-kicker', record['english-name']);

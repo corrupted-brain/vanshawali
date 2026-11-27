@@ -2,6 +2,7 @@
 # bio is a short tooltip beside the person. tags accept any label.
 # Known tag colors: deceased, abroad, priest. Other tags still show.
 # Any other field (phone, notes, ...) is listed in the detail panel.
+# Put a jpg or png in images/people/ and set image to that file name.
 ---
 name: The first person
 english-name: English Name
@@ -10,7 +11,7 @@ bio: some bio
 tags: [deceased]
 phone: ""
 notes: ""
-image: images/placeholder.png
+image: first-person.jpg
 spouse:
   name: Name of Wife
   bio: short note shown in the tooltip
