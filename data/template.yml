@@ -3,6 +3,7 @@
 # Known tag colors: deceased, abroad, priest. Other tags still show.
 # Any other field (phone, notes, ...) is listed in the detail panel.
 # Put a jpg or png in images/people/ and set image to that file name.
+# श्रीमती is the wife. Clicking the person shows both photos.
 ---
 name: The first person
 english-name: English Name
@@ -12,10 +13,11 @@ tags: [deceased]
 phone: ""
 notes: ""
 image: first-person.jpg
-spouse:
+श्रीमती:
   name: Name of Wife
   bio: short note shown in the tooltip
   tags: []
+  image: wife.jpg
 children:
   - name: First Child
   - name: Second Child

@@ -272,6 +272,45 @@ html {
 	margin-bottom: 8px;
 }
 
+.detail-photos {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.detail-photos figure {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+}
+
+.detail-photos .detail-photo {
+	width: 100%;
+	margin-bottom: 4px;
+}
+
+.photo-caption {
+	margin: 0;
+	color: #555;
+	font-size: 12px;
+}
+
+.detail-lineage {
+	margin: 0 0 8px;
+	color: #333;
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.detail-lineage button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #0b4f1e;
+	font: inherit;
+	cursor: pointer;
+}
+
 .tag-list {
 	margin: 0 0 8px;
 }

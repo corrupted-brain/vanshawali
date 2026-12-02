@@ -73,6 +73,7 @@ $(() => {
 
 	$.get('data/greek-gods.yml').done(dataStr => {
 		data = jsyaml.load(dataStr);
+		attachWives(data);
 		root = d3.hierarchy(data, d => d.children);
 		root.x0 = height / 2;
 		root.y0 = 0;
@@ -308,6 +309,7 @@ $(() => {
 			key === 'children' ||
 			key === 'gender' ||
 			key === 'spouse' ||
+			key === 'श्रीमती' ||
 			key === 'bio' ||
 			key === 'boxW' ||
 			key === 'tags' ||
@@ -1021,7 +1023,7 @@ $(() => {
 
 	function searchTitle(person, query) {
 		if (isSpouseMatch(person, query)) {
-			return `${spouseName(person.data.spouse)} · spouse of ${person.data.name || ''}`;
+			return `${spouseName(person.data.spouse)} · श्रीमती`;
 		}
 		if (person.data['english-name']) {
 			return `${person.data.name} · ${person.data['english-name']}`;
@@ -1031,13 +1033,109 @@ $(() => {
 
 	function ancestorContext(person) {
 		const names = [];
-		if (person.parent && person.parent.parent) {
-			names.push(person.parent.parent.data.name);
+		let current = person;
+		while (current) {
+			names.unshift(current.data.name || '');
+			current = current.parent;
 		}
-		if (person.parent) {
-			names.push(person.parent.data.name);
+		if (names.length < 2) {
+			return '';
 		}
 		return names.join(' › ');
+	}
+
+	function wifeIsBlank(value) {
+		if (!value) {
+			return true;
+		}
+		const name = (typeof value === 'string' ? value : String(value.name || '')).trim();
+		const image = typeof value === 'object' && value.image ? String(value.image).trim() : '';
+		if (image) {
+			return false;
+		}
+		return !name || name === 'Name of Wife';
+	}
+
+	function attachWives(node) {
+		if (!node || typeof node !== 'object') {
+			return;
+		}
+		const wife = node.spouse != null && node.spouse !== '' ? node.spouse : node['श्रीमती'];
+		if (wifeIsBlank(wife)) {
+			if (node.spouse != null && wifeIsBlank(node.spouse)) {
+				delete node.spouse;
+			}
+		} else if ((node.spouse == null || node.spouse === '') && node['श्रीमती']) {
+			node.spouse = node['श्रीमती'];
+		}
+		const kids = node.children;
+		if (Array.isArray(kids)) {
+			kids.forEach(attachWives);
+		}
+	}
+
+	function appendLineage(parent, node) {
+		const chain = [];
+		let current = node;
+		while (current) {
+			chain.unshift(current);
+			current = current.parent;
+		}
+		if (chain.length < 2) {
+			return;
+		}
+		const line = document.createElement('p');
+		line.className = 'detail-lineage';
+		chain.forEach((person, index) => {
+			if (index) {
+				line.appendChild(document.createTextNode(' › '));
+			}
+			if (index === chain.length - 1) {
+				const span = document.createElement('span');
+				span.textContent = person.data.name || '';
+				line.appendChild(span);
+			} else {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = person.data.name || '';
+				button.addEventListener('click', () => {
+					selectNode(person);
+				});
+				line.appendChild(button);
+			}
+		});
+		parent.appendChild(line);
+	}
+
+	function photoFigure(image, caption) {
+		const fig = document.createElement('figure');
+		appendPhoto(fig, image);
+		if (caption) {
+			const cap = document.createElement('figcaption');
+			cap.className = 'photo-caption';
+			cap.textContent = caption;
+			fig.appendChild(cap);
+		}
+		return fig;
+	}
+
+	function appendPortrait(parent, record) {
+		const partner = record && record.spouse;
+		const ownSrc = photoSrc(record && record.image);
+		const spouseSrc = partner && typeof partner === 'object' ? photoSrc(partner.image) : '';
+		if (!ownSrc && !spouseSrc) {
+			return;
+		}
+		const row = document.createElement('div');
+		row.className = 'detail-photos';
+		const both = !!(ownSrc && spouseSrc);
+		if (ownSrc) {
+			row.appendChild(photoFigure(record.image, both ? (record.name || '') : ''));
+		}
+		if (spouseSrc) {
+			row.appendChild(photoFigure(partner.image, `श्रीमती: ${spouseName(partner)}`));
+		}
+		parent.appendChild(row);
 	}
 
 	function appendText(parent, tag, className, text) {
@@ -1101,24 +1199,31 @@ $(() => {
 		const record = node.data;
 		body.innerHTML = '';
 		panel.hidden = false;
+		appendLineage(body, node);
+		appendPortrait(body, record);
 		if (focusSpouse && record.spouse) {
-			appendText(body, 'p', 'detail-kicker', 'Spouse');
+			appendText(body, 'p', 'detail-kicker', 'श्रीमती');
 			appendText(body, 'h2', '', spouseName(record.spouse));
-			appendText(body, 'p', 'detail-kicker', `Spouse of ${record.name || ''}`);
 			if (typeof record.spouse === 'object') {
 				if (record.spouse.gender) {
 					appendPair(body, 'Gender', record.spouse.gender);
 				}
-				appendPhoto(body, record.spouse.image);
+				const spouseAbout = bioText(record.spouse.bio);
+				if (spouseAbout) {
+					appendText(body, 'p', 'person-bio', spouseAbout);
+				}
 				appendTags(body, tagsOf(record.spouse));
 				appendExtras(body, record.spouse);
 			}
 			return;
 		}
-		appendPhoto(body, record.image);
 		appendText(body, 'h2', '', record.name || '');
 		if (record['english-name']) {
 			appendText(body, 'p', 'detail-kicker', record['english-name']);
+		}
+		const about = bioText(record.bio);
+		if (about) {
+			appendText(body, 'p', 'person-bio', about);
 		}
 		if (record.gender) {
 			appendPair(body, 'Gender', record.gender);
@@ -1128,7 +1233,11 @@ $(() => {
 		appendTags(body, tagsOf(record));
 		const partner = spouseName(record.spouse);
 		if (partner) {
-			appendPair(body, 'Spouse', partner);
+			appendPair(body, 'श्रीमती', partner);
+			const spouseAbout = bioText(record.spouse && record.spouse.bio);
+			if (spouseAbout) {
+				appendText(body, 'p', 'person-bio', spouseAbout);
+			}
 			appendTags(body, tagsOf(record.spouse));
 		}
 		appendExtras(body, record);
@@ -1234,7 +1343,8 @@ $(() => {
 			});
 			card.appendChild(back);
 		}
-		appendPhoto(card, record.image);
+		appendLineage(card, node);
+		appendPortrait(card, record);
 		appendText(card, 'h2', '', record.name || '');
 		if (record['english-name']) {
 			appendText(card, 'p', 'detail-kicker', record['english-name']);
@@ -1249,7 +1359,7 @@ $(() => {
 		appendTags(card, tagsOf(record));
 		const partner = spouseName(record.spouse);
 		if (partner) {
-			appendPair(card, 'Spouse', partner);
+			appendPair(card, 'श्रीमती', partner);
 			const spouseAbout = bioText(record.spouse && record.spouse.bio);
 			if (spouseAbout) {
 				appendText(card, 'p', 'person-bio', spouseAbout);
@@ -1277,7 +1387,7 @@ $(() => {
 			const notes = [];
 			const married = spouseName(child.data.spouse);
 			if (married) {
-				notes.push(married);
+				notes.push(`श्रीमती: ${married}`);
 			}
 			const count = (child.children || child._children || []).length;
 			if (count) {

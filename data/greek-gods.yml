@@ -1,577 +1,1282 @@
 # yamllint disable rule:line-length
 name: पिडाउ भाट
+श्रीमती:
+  name: Name of Wife
 bio: 'मुल पुर्खा'
 children:
   - name: सगती देव 
+    श्रीमती:
+      name: Name of Wife
     children:
      - name: वासुदेव
+       श्रीमती:
+         name: Name of Wife
        children:
         - name: हर्केश
+          श्रीमती:
+            name: Name of Wife
           children:
             - name: विर्मान
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: माधी
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: लछी
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: नारायण
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: वलिभद्र
+                              श्रीमती:
+                                name: Name of Wife
                               gender: female
                             - name: दात्तिराम
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: चन्द्रकान्त
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: सुशील
-                                      bio: '<br>श्रीमती: रुवी पाण्डेय'
+                                      श्रीमती:
+                                        name: रुवी पाण्डेय
                                       image: sushil.png
                                       children:
                                         - name: ओम प्रकाश
+                                          श्रीमती:
+                                            name: Name of Wife
                                 - name: तारा दत्त 
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: अशोक
-                                      spouse: 
+                                      श्रीमती:
                                         name: Puja Joshi
                                       bio: 98488188XX
                                       image: ashok.jpeg
                                       
                     - name: वालाकीसन
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                     - name: रघुनाथ
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                     - name: राधा
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: नन्द लाल
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                         - name: दत्तराम
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                         - name: लक्ष्मी दत्त
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: कृष्ण
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: रमेश
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: दिनेश
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: जयराज
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: भोज
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: सन्तोष
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: यज्ञराज
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: निराजन
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: श्याम
+                              श्रीमती:
+                                name: Name of Wife
                             - name: प्रकाश
+                              श्रीमती:
+                                name: Name of Wife
                             - name: दीप
+                              श्रीमती:
+                                name: Name of Wife
                         - name: मोति
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                         - name: सीता
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
 
                 - name: धर्म्या खत्री #confusion
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: अमर सिंह 
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: नरवा
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                         - name: दत्ती
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: बहादुर
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: शिवराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: यादव
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: आशिष
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: हरि
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: भुवन
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: कृष्ण
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: नवराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: हेमन्त
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: गणेश
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: रिदम
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: दीपक
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: अनिश
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: प्रेम
+                                  श्रीमती:
+                                    name: Name of Wife
                     - name: काम्वा #confusion
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: रग्वा
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
         - name: ज्यामी
+          श्रीमती:
+            name: Name of Wife
           children:
             - name: रामी
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: दशरथ
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: विजयराम
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: मनिराम
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: महान्त
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: गोविन्द
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: विष्णुदत्त
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: तारा
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: लक्ष्मीदत्त
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: मोहन
+                                          श्रीमती:
+                                            name: Name of Wife
                                         - name: दिपक
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: राधा
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: अशोक
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: भाल्चंद्र
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: नरेश
+                                          श्रीमती:
+                                            name: Name of Wife
                                         - name: महेश
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: खेमराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: यज्ञराज
+                                          श्रीमती:
+                                            name: Name of Wife
                                         - name: निर्मल
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: लोकराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: दिनेश
+                                          श्रीमती:
+                                            name: Name of Wife
                                         - name: सूलभ
+                                          श्रीमती:
+                                            name: Name of Wife
                                 - name: काशी
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: यज्ञराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: भास्कर
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: गणेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: सक्ष्यम
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: महेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: नयन
+                                          श्रीमती:
+                                            name: Name of Wife
                                 - name: पर्मानन्द
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: निशान्त
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: जगी
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: रामचन्द्र
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: लक्ष्मी
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: भुवन
+                                          श्रीमती:
+                                            name: Name of Wife
                                           children:
                                             - name: प्रिन्स
+                                              श्रीमती:
+                                                name: Name of Wife
                                         - name: बिनोद
+                                          श्रीमती:
+                                            name: Name of Wife
                                         - name: सागर
+                                          श्रीमती:
+                                            name: Name of Wife
                             - name: रघुनाथ
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: भवानी
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: नवराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: प्रसाद
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: मोतीराम
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: कैलाश
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: यादव
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: नन्दलाल
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: गोकुल
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: हरि
+                                      श्रीमती:
+                                        name: Name of Wife
                         - name: नन्दराम
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: हरिदत्त
+                              श्रीमती:
+                                name: Name of Wife
                               gender: female
                         - name: टिकाराम
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: रामदत्त
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: कोशराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: गोकूल
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: महेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: अनुभव
+                                          श्रीमती:
+                                            name: Name of Wife
                                         - name: आभास
+                                          श्रीमती:
+                                            name: Name of Wife
                                 - name: मेघराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: राजेन्द्र
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: हरि
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: दुर्गा
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: वाशु
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: गौरव
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: सौरभ
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: बलदेव
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: नारायण
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: सिद्धराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: दिपक
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: प्रसङ्ग
+                                          श्रीमती:
+                                            name: Name of Wife
                                 - name: वाणी
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: उपेन्द्र
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: डम्मरु
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: हंसराम
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: पंकज
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: खगराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: अनुज
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: अनुप
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: जयराज
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: पदमराज
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: प्रकाश
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: रोहन
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: कृष्ण
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: स्मिथ
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: पुरुषोत्तम
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: गेहेन्द्र
+                                      श्रीमती:
+                                        name: Name of Wife
                     - name: श्रांत राम  #confusion
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                     - name: हरि
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: चंदरी
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                 - name: अर्जुन
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: सिता
+                      श्रीमती:
+                        name: Name of Wife
                     - name: परत्यमान
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                     - name: राम
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                 - name: सुका
+                  श्रीमती:
+                    name: Name of Wife
                   gender: female
                 - name: नरपति
+                  श्रीमती:
+                    name: Name of Wife
                   gender: female
         - name: मल्टे
+          श्रीमती:
+            name: Name of Wife
           children:
             - name: पुरुष
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: श्री किशन
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: रति 
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: महादेव
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                         - name: गोपाल
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: चेतराम
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: नारायण
+                                  श्रीमती:
+                                    name: Name of Wife
                                   gender: female
                             - name: निलकण्ठ
+                              श्रीमती:
+                                name: Name of Wife
                               gender: female
                             - name: नन्दलाल
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: तुलाराम
+                                  श्रीमती:
+                                    name: Name of Wife
                         - name: दशरथ
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: लछी
+                              श्रीमती:
+                                name: Name of Wife
                               gender: female
                     - name: बलि
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: देव
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: धौलु
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: खेमराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: गणेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: सागर
+                                          श्रीमती:
+                                            name: Name of Wife
                                         - name: हिमाल 
+                                          श्रीमती:
+                                            name: Name of Wife
                                 - name: मदन
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: यज्ञराज
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: नारायण
+                              श्रीमती:
+                                name: Name of Wife
                               gender: female
                             - name: जय किशन
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: धनी राम 
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: रोहित
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: कैलाश
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: जय राज 
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: रमेश
+                                      श्रीमती:
+                                        name: Name of Wife
                         - name: हरिकेश
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: इश्वोरी
+                              श्रीमती:
+                                name: Name of Wife
                             - name: लाल 
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: दीपक
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: जनक
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: राज 
+                              श्रीमती:
+                                name: Name of Wife
                             - name: नन्दलाल
+                              श्रीमती:
+                                name: Name of Wife
                     - name: काशी
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                     - name: हरि
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                     - name: पदम्या
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
   - name: दुर्गा
+    श्रीमती:
+      name: Name of Wife
     children:
      - name: गोविन्द
+       श्रीमती:
+         name: Name of Wife
      - name: जयराम
+       श्रीमती:
+         name: Name of Wife
      - name: किसनदेव
+       श्रीमती:
+         name: Name of Wife
        children:
         - name: कालु
+          श्रीमती:
+            name: Name of Wife
           children:
             - name: पति
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: गोविन्द #Aputali
+                  श्रीमती:
+                    name: Name of Wife
                   gender: female
                 - name: परमा
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: गंगाराम
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: यज्ञराज
+                          श्रीमती:
+                            name: Name of Wife
                         - name: भुवन
+                          श्रीमती:
+                            name: Name of Wife
                     - name: शिवदत्त
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: खगेश्वोर
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: टंक प्रसाद
+                              श्रीमती:
+                                name: Name of Wife
                             - name: नवीन
+                              श्रीमती:
+                                name: Name of Wife
                         - name: गणेश
+                          श्रीमती:
+                            name: Name of Wife
                     - name: गुमानी
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
                     - name: भवानी 
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: देवराज
+                          श्रीमती:
+                            name: Name of Wife
                         - name: खेमराज
+                          श्रीमती:
+                            name: Name of Wife
                     - name: टिका
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: महेश
+                          श्रीमती:
+                            name: Name of Wife
                         - name: पुस्कर
+                          श्रीमती:
+                            name: Name of Wife
                 - name: नरपति #Aputali
+                  श्रीमती:
+                    name: Name of Wife
                   gender: female
             - name: पुर्णानंद
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: गंगाराम
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: टिका
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: करन
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: पुस्कर
+                              श्रीमती:
+                                name: Name of Wife
                     - name: गुमानी
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: महानी
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: महेश
+                              श्रीमती:
+                                name: Name of Wife
                             - name: यज्ञराज
+                              श्रीमती:
+                                name: Name of Wife
                         - name: कृष्ण
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: कमल
+                              श्रीमती:
+                                name: Name of Wife
                     - name: कान्तु
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: मदन
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: हरिस
+                              श्रीमती:
+                                name: Name of Wife
                         - name: गोविन्द
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                 - name: रघुनाथ #Aputali
+                  श्रीमती:
+                    name: Name of Wife
                   gender: female
             - name: मनि
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: महन्त #correction
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: कान्तु
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: पवन
+                          श्रीमती:
+                            name: Name of Wife
                         - name: भोज
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: दिनेश
+                              श्रीमती:
+                                name: Name of Wife
                         - name: गौतम
+                          श्रीमती:
+                            name: Name of Wife
                     - name: मदन
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name:
+                          श्रीमती:
+                            name: Name of Wife
                         - name:
+                          श्रीमती:
+                            name: Name of Wife
                         - name:  
+                          श्रीमती:
+                            name: Name of Wife
         - name: कमल्या #Aputali
+          श्रीमती:
+            name: Name of Wife
           gender: female
   - name: भगिरथ
+    श्रीमती:
+      name: Name of Wife
     children:
      - name: माधव
+       श्रीमती:
+         name: Name of Wife
        children:
         - name: भवानी
+          श्रीमती:
+            name: Name of Wife
           children:
             - name: शंकर दत्त
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: मनि
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: रञ्‍जित
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: शोवि #confusion
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: श्री राम
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: ललित
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: यज्ञराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: दिवस
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: गिरि
+                                      श्रीमती:
+                                        name: Name of Wife
                         - name: नारायण
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: पर्मा
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: नित्यानन्द
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: राजेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: भुवन
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: कृष्ण
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: सुनिल
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: सिद्ध
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: दिपक
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: कमल
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: प्रकाश
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: विवेक
+                                      श्रीमती:
+                                        name: Name of Wife
                         - name: गंगाराम
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: जगि
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: टिका
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: दिपक
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: तारणी
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: पुस्पमणि
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: आरोग्य
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: प्रमोद
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: विमल
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: पदम
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: चिरायू
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: दिर्घायु
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: वालि
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: सन्तोष
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: बिनोद
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: रवि
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: राम
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: लोकराज
+                                  श्रीमती:
+                                    name: Name of Wife
                         - name: हरिभगत
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
                         - name: चन्दरी
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: लक्ष्मी दत्त 
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: नवराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: गणेश
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: महेश
+                                  श्रीमती:
+                                    name: Name of Wife
                     - name: नरपति
+                      श्रीमती:
+                        name: Name of Wife
                       gender: female
      - name: रघुनाथ
+       श्रीमती:
+         name: Name of Wife
        children:
         - name: ठगी
+          श्रीमती:
+            name: Name of Wife
           children:
             - name: कालु
+              श्रीमती:
+                name: Name of Wife
               children:
                 - name: गणपति
+                  श्रीमती:
+                    name: Name of Wife
                   children:
                     - name: बलि
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: रुद्री
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: नन्दलाल
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: भवानी
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: दीपक
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: समिर
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: दिनेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: नवराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: वसन्त
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: यज्ञराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: विनोद
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: आशिष
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: प्रयाग
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: हरि
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: कैलाश
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: मनोज
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: राजेन्द्र
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: भुवन
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: विवेक
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: गिरि
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: लोचन
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: प्रकाश
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: समिर
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: विपिन
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: जगन्नाथ
+                              श्रीमती:
+                                name: Name of Wife
                               gender: female   
                     - name: किण्या
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: पति
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: चंदरी
+                              श्रीमती:
+                                name: Name of Wife
                               gender: female
                             - name: रामाकिसन
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: गजराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: पंकज
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: हरेन्द्र
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: थानेश्वर
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: देव दत्त
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: दिपक
+                                  श्रीमती:
+                                    name: Name of Wife
                                 - name: सिद्धराज
+                                  श्रीमती:
+                                    name: Name of Wife
                     - name: गुमानी
+                      श्रीमती:
+                        name: Name of Wife
                       children:
                         - name: गोपाल
+                          श्रीमती:
+                            name: Name of Wife
                           children:
                             - name: किसनदेव
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: राम
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: सिद्धराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                       children:
                                         - name: जेनिस
+                                          श्रीमती:
+                                            name: Name of Wife
                                     - name: टेकराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: राजेन्द्र
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: नितेश
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: धर्म देव
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: मेघ राज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: रमेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: टेकराज
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: हेमन्त
+                                      श्रीमती:
+                                        name: Name of Wife
                             - name: जयदेव
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: हिरा
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: क्षितिज
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: भुवन
+                                  श्रीमती:
+                                    name: Name of Wife
                             - name: डम्मर देव
+                              श्रीमती:
+                                name: Name of Wife
                               children:
                                 - name: लछी
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: दिपेश
+                                      श्रीमती:
+                                        name: Name of Wife
                                 - name: नेत्र प्रसाद
+                                  श्रीमती:
+                                    name: Name of Wife
                                   children:
                                     - name: खगराज
+                                      श्रीमती:
+                                        name: Name of Wife
                                     - name: तेज
+                                      श्रीमती:
+                                        name: Name of Wife
                         - name: मनि
+                          श्रीमती:
+                            name: Name of Wife
                           gender: female
