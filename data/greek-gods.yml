@@ -989,6 +989,7 @@ children:
                                     - name: प्रमोद
                                       श्रीमती:
                                         name: Name of Wife
+                                       image: pramod.png
                                     - name: विमल
                                       श्रीमती:
                                         name: Name of Wife
@@ -1117,6 +1118,7 @@ children:
                                     - name: कैलाश
                                       श्रीमती:
                                         name: Name of Wife
+                                      image: kailash.png
                                     - name: मनोज
                                       श्रीमती:
                                         name: Name of Wife
@@ -1137,6 +1139,7 @@ children:
                                     - name: लोचन
                                       श्रीमती:
                                         name: Name of Wife
+                                       image: lochan.jpg
                                 - name: प्रकाश
                                   श्रीमती:
                                     name: Name of Wife
