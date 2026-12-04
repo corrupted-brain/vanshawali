@@ -29,10 +29,10 @@ children:
                               gender: female
                             - name: दात्तिराम
                               श्रीमती: Name of Wife
-                              image: chandrakant_datti.png
                               children:
                                 - name: चन्द्रकान्त
                                   श्रीमती: तुलसी भट्ट
+                                  image: chandrakant_datti.png
                                   children:
                                     - name: सुशील
                                       श्रीमती: रुवी पाण्डेय
@@ -290,11 +290,14 @@ children:
                               children:
                                 - name: कोशराज
                                   श्रीमती: Name of Wife
+                                  image: koshraj_ramdatta.png
                                   children:
                                     - name: गोकूल
                                       श्रीमती: Name of Wife
+                                      image: gokul_koshraj.png
                                     - name: महेश
                                       श्रीमती: Name of Wife
+                                      image: mahesh_koshraj.png
                                       children:
                                         - name: अनुभव
                                           श्रीमती: Name of Wife
@@ -339,11 +342,14 @@ children:
                               children:
                                 - name: हंसराम
                                   श्रीमती: Name of Wife
+                                  image: hansharaj_dammaru.png
                                   children:
                                     - name: पंकज
                                       श्रीमती: Name of Wife
+                                      image: pankaj_hansharaj.png
                                 - name: खगराज
                                   श्रीमती: Name of Wife
+                                  image: khagraj_dammaru.png
                                   children:
                                     - name: अनुज
                                       श्रीमती: Name of Wife
@@ -360,12 +366,14 @@ children:
                                     - name: रोहन
                                       श्रीमती: Name of Wife
                                 - name: कृष्ण
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: सरस्वती जोशी
+                                  image: krishna_padamraj.png
                                   children:
                                     - name: स्मिथ
                                       श्रीमती: Name of Wife
                                 - name: पुरुषोत्तम
                                   श्रीमती: Name of Wife
+                                  image: puru_padamraj.png
                                   children:
                                     - name: गेहेन्द्र
                                       श्रीमती: Name of Wife
@@ -536,9 +544,11 @@ children:
                       children:
                         - name: खगेश्वोर
                           श्रीमती: Name of Wife
+                          image: khageshwor_shivdatta.png
                           children:
                             - name: टंक प्रसाद
                               श्रीमती: Name of Wife
+                              image: tanka_khageshwor.png
                             - name: नवीन
                               श्रीमती: Name of Wife
                         - name: गणेश
@@ -790,7 +800,8 @@ children:
                               श्रीमती: Name of Wife
                               children:
                                 - name: भवानी
-                                  श्रीमती: Kalawati Bhatta
+                                  श्रीमती: कलावती भट्ट
+                                  image: bhawani_nandalal.png
                                   children:
                                     - name: दीपक
                                       श्रीमती: पुष्पा जोशी
@@ -803,6 +814,7 @@ children:
                                       image: dinesh_bhawani.png
                                 - name: नवराज
                                   श्रीमती: Name of Wife
+                                  image: navaraj_nandalal.png
                                   children:
                                     - name: वसन्त
                                       श्रीमती: Name of Wife
