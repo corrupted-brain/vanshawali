@@ -18,6 +18,7 @@ $(() => {
 	let root;
 	let selected = null;
 	let focusSpouse = false;
+	let focusBranch = isPhone();
 	let activeTag = null;
 	let motion = 0;
 	let i = 0;
@@ -46,6 +47,7 @@ $(() => {
 		.scaleExtent([0.05, 4])
 		.on('zoom', () => {
 			treeGroup.attr('transform', d3.event.transform);
+			placeToggles(d3.event.transform.k);
 			hideTooltip();
 		});
 
@@ -136,6 +138,21 @@ $(() => {
 		expandFully(root);
 		update(selected || root);
 	});
+	document.getElementById('collapse-all').addEventListener('click', () => {
+		if (!root) {
+			return;
+		}
+		collapseToGeneration(root, openDepth);
+		update(root);
+		selectNode(root, { center: false });
+		document.getElementById('detail').hidden = true;
+		fitTree();
+	});
+	document.getElementById('focus-branch').addEventListener('click', () => {
+		focusBranch = !focusBranch;
+		paintFocusButton();
+	});
+	paintFocusButton();
 	document.getElementById('detail-close').addEventListener('click', () => {
 		document.getElementById('detail').hidden = true;
 	});
@@ -195,6 +212,11 @@ $(() => {
 				event.preventDefault();
 				selectNode(root);
 			}
+			return;
+		}
+		if (event.key === 'Enter' && event.target.tagName !== 'BUTTON') {
+			event.preventDefault();
+			toggleNode(selected);
 			return;
 		}
 		if (event.key === 'ArrowLeft') {
@@ -415,6 +437,37 @@ $(() => {
 		}
 	}
 
+	function toggleNode(d) {
+		const opening = !d.children && !!d._children;
+		toggleChildren(d);
+		if (opening && focusBranch && d.parent) {
+			(d.parent.children || []).forEach(sibling => {
+				if (sibling !== d) {
+					collapseFully(sibling);
+				}
+			});
+		}
+		update(d);
+	}
+
+	function paintFocusButton() {
+		const button = document.getElementById('focus-branch');
+		button.setAttribute('aria-pressed', focusBranch ? 'true' : 'false');
+		button.textContent = focusBranch ? 'One branch: on' : 'One branch: off';
+	}
+
+	function toggleScale(k) {
+		return Math.max(1, Math.min(2.5, 13 / (9 * k)));
+	}
+
+	function placeToggles(k) {
+		const s = toggleScale(k);
+		treeGroup.selectAll('g.toggle').attr('transform', d => {
+			const half = (d.data.boxW || boxW) / 2;
+			return `translate(${half + 8 + 9 * s},0) scale(${s})`;
+		});
+	}
+
 	function isOnPath(d) {
 		if (!selected) {
 			return false;
@@ -464,6 +517,10 @@ $(() => {
 			.attr('transform', () => `translate(${source.y0},${source.x0})`)
 			.on('click', d => {
 				if (d3.event.defaultPrevented) {
+					return;
+				}
+				if (selected === d && !focusSpouse) {
+					toggleNode(d);
 					return;
 				}
 				selectNode(d);
@@ -551,20 +608,30 @@ $(() => {
 
 		drawTagDots(spouseBlock, d => tagsOf(d.data.spouse));
 
-		nodeEnter
+		const toggleEnter = nodeEnter
 			.filter(d => (d.children && d.children.length) || (d._children && d._children.length))
-			.append('text')
-			.classed('expand-icon', true)
-			.attr('text-anchor', 'middle')
-			.attr('x', d => (d.data.boxW || boxW) / 2 + 10)
-			.attr('y', 5)
-			.attr('visibility', d => (d.children ? 'hidden' : 'visible'))
-			.text('⊕')
+			.append('g')
+			.attr('class', 'toggle')
 			.on('click', d => {
 				d3.event.stopPropagation();
-				toggleChildren(d);
-				update(d);
+				if (d3.event.defaultPrevented) {
+					return;
+				}
+				toggleNode(d);
 			});
+
+		toggleEnter.append('circle').attr('class', 'toggle-hit').attr('r', 16);
+		toggleEnter.append('circle').attr('class', 'toggle-dot').attr('r', 9);
+		toggleEnter
+			.append('text')
+			.attr('class', 'toggle-glyph')
+			.attr('dy', '0.35em')
+			.attr('text-anchor', 'middle');
+		toggleEnter
+			.append('text')
+			.attr('class', 'toggle-count')
+			.attr('y', 23)
+			.attr('text-anchor', 'middle');
 
 		const nodeUpdate = nodeEnter.merge(node);
 
@@ -580,7 +647,11 @@ $(() => {
 			.duration(motion)
 			.attr('transform', d => `translate(${d.y},${d.x})`);
 
-		nodeUpdate.selectAll('text.expand-icon').attr('visibility', d => (d.children ? 'hidden' : 'visible'));
+		const toggles = nodeUpdate.select('g.toggle');
+		toggles.classed('toggle--open', d => !!d.children);
+		toggles.select('text.toggle-glyph').text(d => (d.children ? '−' : '+'));
+		toggles.select('text.toggle-count').text(d => (d.children ? '' : String((d._children || []).length)));
+		placeToggles(d3.zoomTransform(rectBg.node()).k);
 
 		const nodeExit = node
 			.exit()

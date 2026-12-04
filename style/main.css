@@ -55,9 +55,38 @@ html {
 	opacity: 0.15;
 }
 
-.expand-icon {
-	font-size: 16px;
+.toggle {
 	cursor: pointer;
+}
+
+.toggle-hit {
+	fill: transparent;
+}
+
+.toggle-dot {
+	fill: #fff;
+	stroke: #0b4f1e;
+	stroke-width: 1.5px;
+}
+
+.toggle--open .toggle-dot {
+	fill: #0b4f1e;
+}
+
+.toggle-glyph {
+	font: bold 15px sans-serif;
+	fill: #0b4f1e;
+	pointer-events: none;
+}
+
+.toggle--open .toggle-glyph {
+	fill: #fff;
+}
+
+.toggle-count {
+	font: 10px sans-serif;
+	fill: #0b4f1e;
+	pointer-events: none;
 }
 
 .node.node--dimmed {
@@ -123,6 +152,12 @@ html {
 	flex: 0 0 auto;
 	flex-wrap: wrap;
 	gap: 4px;
+}
+
+.toolbar button[aria-pressed='true'] {
+	background: #0b4f1e;
+	border-color: #0b4f1e;
+	color: #fff;
 }
 
 .search-results {
