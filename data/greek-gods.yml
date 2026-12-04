@@ -29,9 +29,10 @@ children:
                               gender: female
                             - name: दात्तिराम
                               श्रीमती: Name of Wife
+                              image: chandrakant_datti.png
                               children:
                                 - name: चन्द्रकान्त
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: तुलसी भट्ट
                                   children:
                                     - name: सुशील
                                       श्रीमती: रुवी पाण्डेय
@@ -40,12 +41,13 @@ children:
                                         - name: ओम प्रकाश
                                           श्रीमती: Name of Wife
                                 - name: तारा दत्त 
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: कलशा भट्ट 
+                                  image: tara_datti.png
                                   children:
                                     - name: अशोक
-                                      श्रीमती: Puja Joshi
+                                      श्रीमती: पूजा जोशी
                                       bio: 98488188XX
-                                      image: ashok.jpeg
+                                      image: ashok_tara.png
                                       
                     - name: वालाकीसन
                       श्रीमती: Name of Wife
@@ -466,8 +468,10 @@ children:
                                   children:
                                     - name: रोहित
                                       श्रीमती: Name of Wife
+                                      image: rohit_dhani.png
                                     - name: कैलाश
                                       श्रीमती: Name of Wife
+                                      image: kailash_dhani.png
                                 - name: जय राज 
                                   श्रीमती: Name of Wife
                                   children:
@@ -703,25 +707,30 @@ children:
                               श्रीमती: Name of Wife
                               children:
                                 - name: टिका
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: भुवनेश्वरी पनेरु
+                                  image: tika_jagi.png
                                   children:
                                     - name: दिपक
-                                      श्रीमती: Name of Wife
+                                      श्रीमती: सरस्वती भट्ट
+                                      image: deepak_tika.png
                                       children:
                                         - name: तारणी
                                           श्रीमती: Name of Wife
                                     - name: पुस्पमणि
-                                      श्रीमती: Name of Wife
+                                      श्रीमती: वन्दना शर्मा
+                                      image: puspamani_tika.png
                                       children:
                                         - name: आरोग्य
                                           श्रीमती: Name of Wife
                                     - name: प्रमोद
-                                      श्रीमती: Name of Wife
+                                      श्रीमती: सरु भट्ट
                                       image: pramod.png
                                     - name: विमल
                                       श्रीमती: Name of Wife
+                                      image: bimal_tika.png
                                 - name: पदम
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: शारदा पनेरु
+                                  image: padam_jagi.png
                                   children:
                                     - name: चिरायू
                                       श्रीमती: Name of Wife
