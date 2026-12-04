@@ -781,15 +781,17 @@ children:
                               श्रीमती: Name of Wife
                               children:
                                 - name: भवानी
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: Kalawati Bhatta
                                   children:
                                     - name: दीपक
-                                      श्रीमती: Name of Wife
+                                      श्रीमती: पुष्पा जोशी
+                                      image: deepak_bhawani.png
                                       children:
                                         - name: समिर
                                           श्रीमती: Name of Wife
                                     - name: दिनेश
-                                      श्रीमती: Name of Wife
+                                      श्रीमती: जेनिशा पन्त
+                                      image: dinesh_bhawani.png
                                 - name: नवराज
                                   श्रीमती: Name of Wife
                                   children:
@@ -803,10 +805,11 @@ children:
                                     - name: आशिष
                                       श्रीमती: Name of Wife
                             - name: प्रयाग
-                              श्रीमती: Name of Wife
+                              श्रीमती: जानकी ओझा 
+                              image: prayag_rudri.png
                               children:
                                 - name: हरि
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: भुवनेश्वरी पाठक
                                   children:
                                     - name: कैलाश
                                       श्रीमती: Test 
@@ -814,7 +817,8 @@ children:
                                     - name: मनोज
                                       श्रीमती: Name of Wife
                                 - name: राजेन्द्र
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: मीना पाण्डेय
+                                  image: rajendra_prayag.jpg
                                   children:
                                     - name: भुवन
                                       श्रीमती: Name of Wife
@@ -827,7 +831,8 @@ children:
                                       श्रीमती: Name of Wife
                                       image: lochan.jpg
                                 - name: प्रकाश
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: धर्मा भट्ट
+                                  image: prakash_prayag.jpg
                                   children:
                                     - name: समिर
                                       श्रीमती: Name of Wife
