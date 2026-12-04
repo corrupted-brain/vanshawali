@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>वंशावली सम्पादक</title>
+<style>
+	* { box-sizing: border-box; }
+	body { margin: 0; font: 14px sans-serif; color: #222; height: 100vh; display: flex; flex-direction: column; }
+	.bar { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #ccc; background: #fafafa; }
+	.bar input { width: 280px; padding: 6px; font: inherit; }
+	.status { color: #a15c00; flex: 1; }
+	.layout { display: flex; flex: 1; min-height: 0; }
+	#tree-pane { width: 360px; overflow: auto; border-right: 1px solid #ccc; padding: 8px; }
+	#form-pane { flex: 1; overflow: auto; padding: 16px; max-width: 760px; }
+	ul { list-style: none; margin: 0; padding-left: 14px; border-left: 1px dotted #bbb; }
+	li { margin: 2px 0; }
+	.node-btn { border: 0; background: none; padding: 2px 4px; cursor: pointer; font: inherit; text-align: left; color: #0b4f1e; }
+	.node-btn.is-selected { background: #dff3e4; font-weight: bold; }
+	label { display: block; margin: 8px 0 2px; color: #555; }
+	input, select, textarea { width: 100%; padding: 6px; font: inherit; }
+	fieldset { border: 1px solid #ccc; margin: 14px 0; padding: 10px; }
+	legend { padding: 0 4px; color: #333; }
+	.hint { display: block; color: #888; font-size: 12px; margin-top: 2px; }
+	.actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+	button { padding: 6px 10px; cursor: pointer; }
+	button:disabled { opacity: 0.5; cursor: default; }
+	img.preview { max-width: 160px; display: block; margin-top: 6px; border: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<header class="bar">
+	<input id="search" type="search" placeholder="नाम खोज्नुहोस् / search" autocomplete="off">
+	<span id="status" class="status"></span>
+	<button type="button" id="download">YAML डाउनलोड</button>
+</header>
+<div class="layout">
+	<aside id="tree-pane"><div id="tree"></div></aside>
+	<main id="form-pane"><div id="form"></div></main>
+</div>
+<script src="scripts/js-yaml.min.js"></script>
+<script>
+(() => {
+	const PLACEHOLDER = 'Name of Wife';
+	const state = { data: null, selected: null, query: '', dirty: false };
+	const $ = id => document.getElementById(id);
+
+	function setDirty(value) {
+		state.dirty = value;
+		$('status').textContent = value ? 'सच्याइएको छ — YAML डाउनलोड गर्नुहोस्' : '';
+	}
+
+	function photoPath(value) {
+		const raw = String(value || '').trim();
+		if (!raw) {
+			return '';
+		}
+		if (/^https?:\/\//i.test(raw) || raw.charAt(0) === '/' || raw.indexOf('images/') === 0) {
+			return raw;
+		}
+		return `images/people/${raw.split(/[/\\]/).pop()}`;
+	}
+
+	function matches(node, q) {
+		if (!q) {
+			return true;
+		}
+		const hit = [node.name, node['english-name']].some(v => String(v || '').toLowerCase().indexOf(q) !== -1);
+		return hit || (node.children || []).some(child => matches(child, q));
+	}
+
+	function findParent(node, target, parent) {
+		if (node === target) {
+			return parent === undefined ? null : parent;
+		}
+		const kids = node.children || [];
+		for (let i = 0; i < kids.length; i += 1) {
+			const found = findParent(kids[i], target, node);
+			if (found !== undefined) {
+				return found;
+			}
+		}
+		return undefined;
+	}
+
+	function buildNode(node, ul) {
+		const li = document.createElement('li');
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'node-btn' + (node === state.selected ? ' is-selected' : '');
+		const count = (node.children || []).length;
+		btn.textContent = (node.name || '(नाम छैन)') + (count ? ` (${count})` : '');
+		btn.addEventListener('click', () => select(node));
+		li.appendChild(btn);
+		const kids = (node.children || []).filter(child => matches(child, state.query));
+		if (kids.length) {
+			const sub = document.createElement('ul');
+			kids.forEach(child => buildNode(child, sub));
+			li.appendChild(sub);
+		}
+		ul.appendChild(li);
+	}
+
+	function renderTree() {
+		const box = $('tree');
+		box.innerHTML = '';
+		if (!state.data || !matches(state.data, state.query)) {
+			return;
+		}
+		const ul = document.createElement('ul');
+		buildNode(state.data, ul);
+		box.appendChild(ul);
+	}
+
+	function select(node) {
+		state.selected = node;
+		renderTree();
+		const current = document.querySelector('.is-selected');
+		if (current) {
+			current.scrollIntoView({ block: 'nearest' });
+		}
+		renderForm();
+	}
+
+	function setValue(obj, key, value, keepEmpty) {
+		if (value === '' && !keepEmpty) {
+			delete obj[key];
+		} else {
+			obj[key] = value;
+		}
+		setDirty(true);
+	}
+
+	function fieldset(parent, title) {
+		const fs = document.createElement('fieldset');
+		const legend = document.createElement('legend');
+		legend.textContent = title;
+		fs.appendChild(legend);
+		parent.appendChild(fs);
+		return fs;
+	}
+
+	function field(parent, label, value, onChange, opts) {
+		const options = opts || {};
+		const wrap = document.createElement('label');
+		wrap.textContent = label;
+		let input;
+		if (options.multiline) {
+			input = document.createElement('textarea');
+			input.rows = 3;
+		} else if (options.choices) {
+			input = document.createElement('select');
+			options.choices.forEach(([val, text]) => {
+				const o = document.createElement('option');
+				o.value = val;
+				o.textContent = text;
+				input.appendChild(o);
+			});
+		} else {
+			input = document.createElement('input');
+			input.type = 'text';
+		}
+		input.value = value == null ? '' : String(value);
+		input.addEventListener(options.choices ? 'change' : 'input', () => onChange(input.value));
+		wrap.appendChild(input);
+		if (options.hint) {
+			const hint = document.createElement('span');
+			hint.className = 'hint';
+			hint.textContent = options.hint;
+			wrap.appendChild(hint);
+		}
+		parent.appendChild(wrap);
+		return input;
+	}
+
+	function photoPreview(parent, src) {
+		const img = document.createElement('img');
+		img.className = 'preview';
+		img.hidden = true;
+		img.alt = '';
+		img.addEventListener('load', () => { img.hidden = false; });
+		img.addEventListener('error', () => { img.hidden = true; });
+		if (src) {
+			img.src = photoPath(src);
+		}
+		parent.appendChild(img);
+		return img;
+	}
+
+	function button(parent, text, onClick, disabled) {
+		const b = document.createElement('button');
+		b.type = 'button';
+		b.textContent = text;
+		b.disabled = !!disabled;
+		b.addEventListener('click', onClick);
+		parent.appendChild(b);
+		return b;
+	}
+
+	function renderForm() {
+		const form = $('form');
+		form.innerHTML = '';
+		const node = state.selected;
+		if (!node) {
+			form.textContent = 'बायाँबाट व्यक्ति छान्नुहोस्।';
+			return;
+		}
+		const parent = findParent(state.data, node);
+		const siblings = parent ? parent.children : null;
+		const index = siblings ? siblings.indexOf(node) : -1;
+
+		const title = document.createElement('h2');
+		title.textContent = node.name || '(नाम छैन)';
+		form.appendChild(title);
+
+		const actions = document.createElement('div');
+		actions.className = 'actions';
+		form.appendChild(actions);
+		button(actions, 'छोरा/छोरी थप्नुहोस्', () => addChild(node));
+		button(actions, 'माथि सार्नुहोस्', () => move(node, parent, -1), index <= 0);
+		button(actions, 'तल सार्नुहोस्', () => move(node, parent, 1), index < 0 || index >= siblings.length - 1);
+		button(actions, 'हटाउनुहोस्', () => remove(node, parent), !parent);
+
+		const info = fieldset(form, 'व्यक्तिको विवरण');
+		field(info, 'नाम (चार्टमा देखिने)', node.name, v => {
+			setValue(node, 'name', v, true);
+			title.textContent = v || '(नाम छैन)';
+			renderTree();
+		});
+		field(info, 'English name', node['english-name'], v => setValue(node, 'english-name', v));
+		field(info, 'लिङ्ग', node.gender, v => setValue(node, 'gender', v), {
+			choices: [['', '— छैन —'], ['male', 'male'], ['female', 'female']],
+		});
+		field(info, 'Bio (टुल्टिपमा देखिने)', node.bio, v => setValue(node, 'bio', v), { multiline: true });
+		field(info, 'Tags', Array.isArray(node.tags) ? node.tags.join(', ') : node.tags, v => {
+			const list = v.split(',').map(s => s.trim()).filter(Boolean);
+			if (list.length) {
+				node.tags = list;
+			} else {
+				delete node.tags;
+			}
+			setDirty(true);
+		}, { hint: 'अल्पविराम (,) ले छुट्याउनुहोस्, जस्तै: deceased, abroad' });
+		const ownPreview = photoPreview(info, node.image);
+		field(info, 'तस्बिर फाइल', node.image, v => {
+			setValue(node, 'image', v);
+			ownPreview.src = v ? photoPath(v) : '';
+		}, { hint: 'images/people/ फोल्डरमा राखिएको फाइल नाम, जस्तै ashok.jpeg' });
+
+		const wife = node['श्रीमती'];
+		const wifeName = typeof wife === 'string' ? wife : (wife && wife.name) || '';
+		field(info, 'श्रीमती', wifeName, v => setValue(node, 'श्रीमती', v, true), {
+			hint: `एकै लाइन: श्रीमती: पत्नीको नाम। "${PLACEHOLDER}" भए चार्टमा देखिँदैन`,
+		});
+	}
+
+	function addChild(node) {
+		node.children = node.children || [];
+		const child = { name: 'नयाँ व्यक्ति', 'श्रीमती': PLACEHOLDER };
+		node.children.push(child);
+		setDirty(true);
+		select(child);
+	}
+
+	function move(node, parent, delta) {
+		if (!parent) {
+			return;
+		}
+		const list = parent.children;
+		const i = list.indexOf(node);
+		const j = i + delta;
+		if (j < 0 || j >= list.length) {
+			return;
+		}
+		const tmp = list[i];
+		list[i] = list[j];
+		list[j] = tmp;
+		setDirty(true);
+		select(node);
+	}
+
+	function remove(node, parent) {
+		if (!parent) {
+			return;
+		}
+		if (!window.confirm(`"${node.name || ''}" र उनका सबै वंशज हटाउने हो?`)) {
+			return;
+		}
+		parent.children.splice(parent.children.indexOf(node), 1);
+		setDirty(true);
+		select(parent);
+	}
+
+	function download() {
+		const body = jsyaml.dump(state.data, { lineWidth: -1, noRefs: true });
+		const text = '# yamllint disable rule:line-length\n' + body;
+		const url = URL.createObjectURL(new Blob([text], { type: 'text/yaml;charset=utf-8' }));
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = 'greek-gods.yml';
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		URL.revokeObjectURL(url);
+		setDirty(false);
+	}
+
+	$('search').addEventListener('input', e => {
+		state.query = e.target.value.trim().toLowerCase();
+		renderTree();
+	});
+	$('download').addEventListener('click', download);
+	window.addEventListener('beforeunload', e => {
+		if (state.dirty) {
+			e.preventDefault();
+			e.returnValue = '';
+		}
+	});
+
+	fetch('data/greek-gods.yml')
+		.then(r => {
+			if (!r.ok) {
+				throw new Error(`HTTP ${r.status}`);
+			}
+			return r.text();
+		})
+		.then(text => {
+			state.data = jsyaml.load(text);
+			select(state.data);
+		})
+		.catch(err => {
+			$('status').textContent = `फाइल लोड भएन: ${err.message}`;
+		});
+})();
+</script>
+</body>
+</html>
