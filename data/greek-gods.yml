@@ -71,9 +71,13 @@ children:
                               श्रीमती: Name of Wife
                               children:
                                 - name: रमेश
-                                  श्रीमती: Name of Wife
+                                  श्रीमती: लक्ष्मी बोहरा
+                                  children:
+                                    - name: अनुज
+                                  image: ramesh_krishna.png
                                 - name: दिनेश
                                   श्रीमती: Name of Wife
+                                  image: dinesh_krishna.png
                             - name: जयराज
                               श्रीमती: Name of Wife
                               children:
@@ -82,12 +86,15 @@ children:
                                 - name: सन्तोष
                                   श्रीमती: Name of Wife
                             - name: यज्ञराज
-                              श्रीमती: Name of Wife
+                              श्रीमती: शान्ति पाठक
+                              image: yagyaraj_laxmi.png
                               children:
                                 - name: निराजन
                                   श्रीमती: Name of Wife
+                                  image: nirajan_yagyaraj.png
                             - name: श्याम
                               श्रीमती: Name of Wife
+                              image: shyam_laxmi.png
                             - name: प्रकाश
                               श्रीमती: Name of Wife
                             - name: दीप
@@ -113,16 +120,21 @@ children:
                           children:
                             - name: बहादुर
                               श्रीमती: Name of Wife
+                              image: bahadur_datti.png
                               children:
                                 - name: शिवराज
                                   श्रीमती: Name of Wife
+                                  image: shivraj_bahadur.png
                                   children:
                                     - name: यादव
                                       श्रीमती: Name of Wife
+                                      image: yadav_shivraj.png
                                     - name: आशिष
                                       श्रीमती: Name of Wife
+                                      image: ashish_shivraj.png
                                 - name: हरि
                                   श्रीमती: Name of Wife
+                                  image: hari_bahadur.png
                                   children:
                                     - name: भुवन
                                       श्रीमती: Name of Wife
