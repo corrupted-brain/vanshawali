@@ -228,16 +228,19 @@ children:
                                   children:
                                     - name: यज्ञराज
                                       श्रीमती: Name of Wife
+                                      image: yagyaraj_kashi.png
                                       children:
                                         - name: भास्कर
                                           श्रीमती: Name of Wife
                                     - name: गणेश
-                                      श्रीमती: Name of Wife
+                                      श्रीमती: सावित्री अवस्थी
+                                      image: ganesh_kashi.png
                                       children:
                                         - name: सक्ष्यम
                                           श्रीमती: Name of Wife
                                     - name: महेश
-                                      श्रीमती: Name of Wife
+                                      श्रीमती: टिकेश्वरी पनेरु
+                                      image: mahesh_kashi.png
                                       children:
                                         - name: नयन
                                           श्रीमती: Name of Wife
@@ -246,6 +249,7 @@ children:
                                   children:
                                     - name: निशान्त
                                       श्रीमती: Name of Wife
+                                      image: nishant_parmanand.png
                             - name: जगी
                               श्रीमती: Name of Wife
                               children:
@@ -254,33 +258,43 @@ children:
                                   children:
                                     - name: लक्ष्मी
                                       श्रीमती: Name of Wife
+                                      image: laxmi_ramchandra.png
                                       children:
                                         - name: भुवन
                                           श्रीमती: Name of Wife
+                                          image: bhuwan_laxmi.png
                                           children:
                                             - name: प्रिन्स
                                               श्रीमती: Name of Wife
                                         - name: बिनोद
                                           श्रीमती: Name of Wife
+                                          image: binod_laxmi.png
                                         - name: सागर
                                           श्रीमती: Name of Wife
+                                          image: sagar_laxmi.png
                             - name: रघुनाथ
                               श्रीमती: Name of Wife
                               children:
                                 - name: भवानी
                                   श्रीमती: Name of Wife
+                                  image: bhawani_raghunath.png
                                   children:
                                     - name: नवराज
                                       श्रीमती: Name of Wife
+                                      image: navaraj_bhawani.png
                                     - name: प्रसाद
                                       श्रीमती: Name of Wife
+                                      image: netra_bhawani.png
                                 - name: मोतीराम
                                   श्रीमती: Name of Wife
+                                  image: motiram_raghunath.png
                                   children:
                                     - name: कैलाश
                                       श्रीमती: Name of Wife
+                                      image: kailash_motiram.png
                                     - name: यादव
                                       श्रीमती: Name of Wife
+                                      image: yadav_motiram.png
                                 - name: नन्दलाल
                                   श्रीमती: Name of Wife
                                   children:
